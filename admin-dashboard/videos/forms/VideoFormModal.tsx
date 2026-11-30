@@ -1310,7 +1310,8 @@ export function VideoFormModal({
                 <div className="space-y-2">
                   <ImageUploadZone
                     label="Video Thumbnail (Optional — max 10 MB)"
-                    helperText="JPG, PNG, or WebP · Max 10 MB · Auto-fetched for YouTube if blank"
+                    helperText="JPG, PNG, or WebP · Max 10 MB · Recommended 16:9 (1280×720 px) · Auto-fetched for YouTube if blank"
+                    guideId="video-thumbnails"
                     uploadFolder="video-thumbnails"
                     maxBytes={MAX_VIDEO_THUMBNAIL_BYTES}
                     valueUrl={values.thumbnailUrl}

@@ -1126,8 +1126,8 @@ export function BlogFormModal({
 
                       <ImageUploadZone
                         label={`Optional Section ${idx + 1} Diagram / Photo`}
+                        guideId="blog-section"
                         uploadFolder="blogs"
-                        helperText="Optional visual illustration for this section (saved to project uploads/blogs)"
                         valueUrl={section.images?.[0] ?? ''}
                         onChange={(url) =>
                           updateSection(idx, { images: url ? [url] : [] })

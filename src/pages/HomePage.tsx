@@ -267,11 +267,11 @@ export function HomePage({ onNavigate, onContactClick }: HomePageProps) {
           >
             {selectedBatch && (
               <div>
-                <div className="aspect-[16/10] w-full overflow-hidden bg-[#141415]">
+                <div className="flex max-h-[460px] aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#141415]">
                   <SafeImage
                     src={selectedBatch.coverImage}
                     alt={selectedBatch.title}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain"
                   />
                 </div>
                 <div className="p-6 sm:p-8">

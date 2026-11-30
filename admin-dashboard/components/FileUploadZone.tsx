@@ -1,17 +1,31 @@
 import {
   AlertCircle,
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Copy,
+  Eye,
   FileText,
   Image as ImageIcon,
   Info,
   RefreshCw,
+  Sparkles,
   Trash2,
   Upload,
 } from 'lucide-react';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   resolveResourceUrl,
   uploadProjectFileBackend,
 } from '../../src/services/resourcesService';
+import {
+  analyzeImageDimensions,
+  resolveImageGuidePreset,
+  type ImageDimensionCheckResult,
+  type ImageGuidePresetId,
+  type ImageUploadGuidePreset,
+} from '../constants/imageUploadGuides';
 import {
   formatFileSize,
   MAX_DOCUMENT_UPLOAD_BYTES,
@@ -32,12 +46,149 @@ const ALLOWED_DOC_EXTS = [
   '.pkt',
 ];
 
+/**
+ * Collapsible Visual Dimension Guide + Sample Aspect Frame + Copyable AI Prompt
+ * tailored to ChatGPT, Gemini, and Canva for exact non-overflowing card banners.
+ */
+export function ModuleMediaGuidePanel({
+  guide,
+  defaultOpen = false,
+}: {
+  guide: ImageUploadGuidePreset;
+  defaultOpen?: boolean;
+}) {
+  const [expanded, setExpanded] = useState(defaultOpen);
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
+
+  const handleCopyPrompt = async () => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(guide.aiPromptTemplate);
+        setCopiedPrompt(true);
+        window.setTimeout(() => setCopiedPrompt(false), 1800);
+      }
+    } catch {
+      // Clipboard blocked in non-secure context
+    }
+  };
+
+  return (
+    <div className="rounded-xl border border-[#DBEAFE] bg-[#F8FAFF] text-xs text-[#1E3A8A]">
+      <button
+        type="button"
+        onClick={() => setExpanded((prev) => !prev)}
+        aria-expanded={expanded}
+        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left font-semibold text-[#1E40AF] hover:bg-[#EFF6FF] rounded-xl transition-colors"
+      >
+        <span className="flex items-center gap-1.5">
+          <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#145BFF]" />
+          <span>
+            Size Guide &amp; AI Generator Prompt ({guide.aspectRatioLabel} ·{' '}
+            {guide.recommendedDimensions})
+          </span>
+        </span>
+        <ChevronDown
+          className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+            expanded ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+
+      {expanded && (
+        <div className="space-y-3 border-t border-[#DBEAFE] px-3 py-3 text-[11.5px] text-[#334155]">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-center">
+            {/* Visual Wireframe Sample Frame */}
+            <div className="sm:col-span-5">
+              <div className="flex items-center justify-center rounded-lg border border-[#CBD5E1] bg-white p-2.5">
+                {guide.isCircularAvatar ? (
+                  <div className="relative flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#145BFF]/50 bg-[#EFF6FF] text-center">
+                    <div className="flex h-[74%] w-[74%] items-center justify-center rounded-full border border-dashed border-[#145BFF] p-1 text-[9.5px] font-semibold leading-tight text-[#1E40AF]">
+                      Face Centered (15% Headroom)
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    className={`relative w-full max-w-[190px] overflow-hidden rounded-md border-2 border-[#145BFF]/50 bg-[#EFF6FF] ${guide.previewAspectClass}`}
+                  >
+                    <div className="absolute inset-[10%] flex flex-col items-center justify-center rounded border border-dashed border-[#145BFF] bg-white/75 p-1 text-center">
+                      <span className="text-[9.5px] font-bold text-[#0B1736]">
+                        {guide.aspectRatioLabel}
+                      </span>
+                      <span className="text-[9px] text-[#1E40AF]">
+                        Safe Zone (Keep Text Inside)
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
+              <p className="mt-1 text-center text-[10.5px] font-medium text-[#64748B]">
+                {guide.sampleLayoutLabel}
+              </p>
+            </div>
+
+            {/* Key Specifications */}
+            <div className="space-y-1.5 sm:col-span-7">
+              <p>
+                <strong className="text-[#0B1736]">Dimensions:</strong>{' '}
+                {guide.recommendedDimensions}
+              </p>
+              <p>
+                <strong className="text-[#0B1736]">Aspect Ratio:</strong>{' '}
+                {guide.aspectRatioLabel} ·{' '}
+                <strong className="text-[#0B1736]">Max Size:</strong>{' '}
+                {guide.maxFileSizeMb} MB
+              </p>
+              <p>
+                <strong className="text-[#0B1736]">Displayed In:</strong>{' '}
+                {guide.whereShown}
+              </p>
+              <p className="rounded-lg bg-white px-2.5 py-1.5 text-[#1E3A8A] border border-[#E2E8F0]">
+                <strong>Safe-Zone Rule:</strong> {guide.safeZoneNote}
+              </p>
+            </div>
+          </div>
+
+          {/* Copyable Prompt for ChatGPT / Gemini / Canva */}
+          <div className="rounded-lg border border-[#E2E8F0] bg-white p-2.5">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="font-semibold text-[#0B1736]">
+                Ready AI Prompt (ChatGPT / Gemini / Canva):
+              </span>
+              <button
+                type="button"
+                onClick={() => void handleCopyPrompt()}
+                className="inline-flex items-center gap-1 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-2 py-1 text-[11px] font-semibold text-[#145BFF] hover:bg-[#EFF6FF]"
+              >
+                {copiedPrompt ? (
+                  <>
+                    <Check className="h-3 w-3 text-emerald-600" />
+                    <span className="text-emerald-700">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3 w-3" />
+                    <span>Copy Prompt</span>
+                  </>
+                )}
+              </button>
+            </div>
+            <p className="select-all rounded border border-[#F1F5F9] bg-[#F8FAFC] p-2 font-mono text-[10.5px] leading-relaxed text-[#334155]">
+              {guide.aiPromptTemplate}
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 interface ImageUploadZoneProps {
   label: string;
   helperText?: string;
   valueUrl: string;
   fileName?: string;
   maxBytes?: number;
+  guideId?: ImageGuidePresetId;
   uploadFolder?:
   | 'courses'
   | 'batches'
@@ -52,10 +203,11 @@ interface ImageUploadZoneProps {
 
 export function ImageUploadZone({
   label,
-  helperText = 'JPG, PNG, or WebP · Max 5 MB · Recommended 16:9 (1200×675px)',
+  helperText,
   valueUrl,
   fileName,
   maxBytes = MAX_UPLOAD_BYTES,
+  guideId,
   uploadFolder = 'media',
   onChange,
   onRemove,
@@ -65,7 +217,21 @@ export function ImageUploadZone({
   const [progress, setProgress] = useState<number | null>(null);
   const [imgError, setImgError] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [dimensionCheck, setDimensionCheck] =
+    useState<ImageDimensionCheckResult | null>(null);
+  const [showSafeOverlay, setShowSafeOverlay] = useState(false);
+
+  const guide = resolveImageGuidePreset(guideId, uploadFolder);
   const maxMbLabel = Math.max(1, Math.round(maxBytes / (1024 * 1024)));
+  const resolvedHelperText =
+    helperText ??
+    `JPG, PNG, or WebP · Max ${maxMbLabel} MB · Recommended ${guide.aspectRatioLabel} (${guide.recommendedDimensions})`;
+
+  useEffect(() => {
+    setDimensionCheck(null);
+    setShowSafeOverlay(false);
+    setImgError(false);
+  }, [valueUrl]);
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
@@ -105,9 +271,14 @@ export function ImageUploadZone({
         <label htmlFor={inputId} className="text-[12.5px] font-semibold text-[#334155]">
           {label}
         </label>
-        <span className="text-[11px] font-semibold text-[#145BFF]">
-          Max {maxMbLabel} MB
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="rounded bg-[#EFF6FF] px-1.5 py-0.5 text-[10.5px] font-semibold text-[#145BFF]">
+            {guide.aspectRatioLabel}
+          </span>
+          <span className="text-[11px] font-semibold text-[#64748B]">
+            Max {maxMbLabel} MB
+          </span>
+        </div>
       </div>
 
       <input
@@ -134,22 +305,107 @@ export function ImageUploadZone({
 
       {valueUrl ? (
         <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F5F7FC]">
-          <div className="relative aspect-[16/9] w-full bg-[#0B1736]/5">
-            {!imgError ? (
-              <img
-                src={resolveResourceUrl(valueUrl)}
-                alt={fileName || label}
-                referrerPolicy="no-referrer"
-                onError={() => setImgError(true)}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-[#64748B]">
-                <ImageIcon className="h-7 w-7" />
-                <span className="text-xs font-medium">Preview unavailable</span>
+          {guide.isCircularAvatar ? (
+            <div className="flex items-center justify-center bg-[#0B1736]/5 p-4">
+              <div className="relative h-36 w-36 overflow-hidden rounded-full border-2 border-white shadow-sm bg-white">
+                {!imgError ? (
+                  <img
+                    src={resolveResourceUrl(valueUrl)}
+                    alt={fileName || label}
+                    referrerPolicy="no-referrer"
+                    onLoad={(e) => {
+                      const analysis = analyzeImageDimensions(
+                        e.currentTarget.naturalWidth,
+                        e.currentTarget.naturalHeight,
+                        guide
+                      );
+                      setDimensionCheck(analysis);
+                      if (analysis?.aspectMismatch) {
+                        setShowSafeOverlay(true);
+                      }
+                    }}
+                    onError={() => setImgError(true)}
+                    className="h-full w-full object-cover object-top"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-[#64748B]">
+                    <ImageIcon className="h-7 w-7" />
+                    <span className="text-[11px] font-medium">Preview unavailable</span>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div
+              className={`relative w-full overflow-hidden bg-[#0B1736]/5 ${guide.previewAspectClass}`}
+            >
+              {!imgError ? (
+                <img
+                  src={resolveResourceUrl(valueUrl)}
+                  alt={fileName || label}
+                  referrerPolicy="no-referrer"
+                  onLoad={(e) => {
+                    const analysis = analyzeImageDimensions(
+                      e.currentTarget.naturalWidth,
+                      e.currentTarget.naturalHeight,
+                      guide
+                    );
+                    setDimensionCheck(analysis);
+                    if (analysis?.aspectMismatch) {
+                      setShowSafeOverlay(true);
+                    }
+                  }}
+                  onError={() => setImgError(true)}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-[#64748B]">
+                  <ImageIcon className="h-7 w-7" />
+                  <span className="text-xs font-medium">Preview unavailable</span>
+                </div>
+              )}
+
+              {!imgError && showSafeOverlay && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-[10%] rounded-lg border-2 border-dashed border-[#D0FF71] shadow-[0_0_0_9999px_rgba(11,23,54,0.45)]"
+                >
+                  <span className="absolute top-1.5 left-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-[#D0FF71]">
+                    Safe Zone (Inner 80%)
+                  </span>
+                </div>
+              )}
+
+              {!imgError && (
+                <button
+                  type="button"
+                  onClick={() => setShowSafeOverlay((prev) => !prev)}
+                  className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-[10.5px] font-semibold text-white backdrop-blur-xs hover:bg-black/85"
+                >
+                  <Eye className="h-3 w-3" />
+                  <span>{showSafeOverlay ? 'Hide Safe Zone' : 'Check Crop'}</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {dimensionCheck && (
+            <div
+              role={dimensionCheck.mismatchSeverity === 'warning' ? 'alert' : undefined}
+              className={`flex items-start gap-2 border-t px-3 py-2 text-[11.5px] leading-snug ${
+                dimensionCheck.mismatchSeverity === 'warning'
+                  ? 'border-amber-200 bg-amber-50 text-amber-900'
+                  : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+              }`}
+            >
+              {dimensionCheck.mismatchSeverity === 'warning' ? (
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+              ) : (
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+              )}
+              <span>{dimensionCheck.message}</span>
+            </div>
+          )}
 
           {progress !== null && (
             <div className="px-3 pt-2.5">
@@ -205,7 +461,7 @@ export function ImageUploadZone({
             <p className="text-[13px] font-semibold text-[#0F172A]">
               Tap to upload image
             </p>
-            <p className="mt-0.5 text-xs text-[#64748B]">{helperText}</p>
+            <p className="mt-0.5 text-xs text-[#64748B]">{resolvedHelperText}</p>
           </div>
           {progress !== null && (
             <div className="mt-1 w-full max-w-xs">
@@ -222,8 +478,10 @@ export function ImageUploadZone({
 
       <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-[#64748B]">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#145BFF]" />
-        <span>Guideline: {helperText}</span>
+        <span>Guideline: {resolvedHelperText}</span>
       </p>
+
+      <ModuleMediaGuidePanel guide={guide} />
     </div>
   );
 }

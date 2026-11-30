@@ -768,7 +768,7 @@ export function GalleryFormModal({
               <div className="space-y-3">
                 <ImageUploadZone
                   label="Gallery Photo Upload *"
-                  helperText="JPG, PNG, or WebP · Max 5 MB · Recommended 4:3 or 16:9 high-res photo"
+                  guideId="gallery"
                   uploadFolder="gallery"
                   valueUrl={values.imageUrl}
                   fileName={values.imageName}

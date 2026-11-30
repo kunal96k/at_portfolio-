@@ -204,14 +204,14 @@ export function GalleryPreviewSection({ onNavigate }: GalleryPreviewSectionProps
           >
             {selectedPhoto && (
               <div>
-                <div className="aspect-[16/10] w-full overflow-hidden bg-[#141415]">
+                <div className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#141415]">
                   <SafeImage
                     src={
                       selectedPhoto.imageUrl ||
                       '/assets/images/cisco_network_lab_1795164486189.jpg'
                     }
                     alt={selectedPhoto.altText || selectedPhoto.title}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain"
                   />
                 </div>
                 <div className="p-6 sm:p-8">

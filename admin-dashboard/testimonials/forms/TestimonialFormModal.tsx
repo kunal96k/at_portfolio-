@@ -592,7 +592,7 @@ export function TestimonialFormModal({
               <div className="space-y-3">
                 <ImageUploadZone
                   label="Student Portrait Photo"
-                  helperText="JPG, PNG, or WebP · Uploaded into /uploads/testimonials/"
+                  guideId="testimonials"
                   valueUrl={values.avatarUrl}
                   fileName={values.avatarName}
                   uploadFolder="testimonials"

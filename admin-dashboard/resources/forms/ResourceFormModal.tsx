@@ -13,8 +13,10 @@ import {
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   DocumentUploadList,
+  ModuleMediaGuidePanel,
   type UploadedDocItem,
 } from '../../components/FileUploadZone';
+import { IMAGE_UPLOAD_GUIDES } from '../../constants/imageUploadGuides';
 import { MobileModalShell } from '../../components/MobileModalShell';
 import {
   clampToMaxWords,
@@ -1048,15 +1050,18 @@ export function ResourceFormModal({
               )}
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <DocumentUploadList
-                label="Upload Study Note / Workbook (max 50 MB)"
-                uploadFolder="resources"
-                multiple={false}
-                files={uploadedDocs}
-                onAddFiles={handleAttachFile}
-                onRemoveFile={handleRemoveFile}
-                onReplaceFile={(_, rep) => handleAttachFile([rep])}
-              />
+              <div className="space-y-3">
+                <DocumentUploadList
+                  label="Upload Study Note / Workbook (max 50 MB)"
+                  uploadFolder="resources"
+                  multiple={false}
+                  files={uploadedDocs}
+                  onAddFiles={handleAttachFile}
+                  onRemoveFile={handleRemoveFile}
+                  onReplaceFile={(_, rep) => handleAttachFile([rep])}
+                />
+                <ModuleMediaGuidePanel guide={IMAGE_UPLOAD_GUIDES['resources-doc']} />
+              </div>
 
               <div className="space-y-3">
                 <div>

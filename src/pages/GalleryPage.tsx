@@ -340,11 +340,11 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                     <X className="w-5 h-5" />
                   </button>
 
-                  <div className="relative aspect-[16/10] bg-[#141415]">
+                  <div className="relative flex max-h-[520px] aspect-[16/10] items-center justify-center bg-[#141415]">
                     <SafeImage
                       src={selectedPhoto.imageUrl}
                       alt={selectedPhoto.altText || selectedPhoto.title}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                     />
                     {visibleItems.length > 1 && (
                       <>
