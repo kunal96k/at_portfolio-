@@ -542,6 +542,42 @@ export function buildRouteSeo(
       };
     }
 
+    case 'videos': {
+      const pathname = '/videos';
+      return {
+        title: 'Videos Library & Showcases | Arvind Thevar',
+        description:
+          'Watch curated video walkthroughs, technical demonstrations, lab sessions, and event highlights by Arvind Thevar in our player.',
+        canonicalUrl: toAbsoluteUrl(cleanOrigin, pathname),
+        pathname,
+        ogType: 'website',
+        ogImage: toAbsoluteUrl(
+          cleanOrigin,
+          '/assets/optimized/cisco_network_lab_1795164486189.webp'
+        ),
+        ogImageAlt: 'Videos library and showcases by Arvind Thevar',
+        keywords:
+          'Videos library, IT demonstrations, tech walkthroughs, lab sessions, uploaded videos, Arvind Thevar',
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            ...baseEntities,
+            {
+              '@type': 'CollectionPage',
+              name: 'Arvind Thevar Videos Library',
+              description:
+                'Curated walkthroughs, lab demonstrations, event highlights, and uploaded videos.',
+              url: toAbsoluteUrl(cleanOrigin, pathname),
+            },
+            buildBreadcrumbList(cleanOrigin, [
+              { name: 'Home', path: '/' },
+              { name: 'Videos', path: pathname },
+            ]),
+          ],
+        },
+      };
+    }
+
     case 'training-course': {
       const course = getCourseBySlug(route.slug) ?? TRAINING_COURSES[0];
       const pathname = `/training/${course.slug}`;
@@ -730,6 +766,7 @@ export function getAllPublicSitemapPaths(): string[] {
     '/blogs',
     ...BLOGS.map((b) => `/blogs/${b.slug}`),
     '/gallery',
+    '/videos',
     '/contact',
     '/privacy-policy',
   ];

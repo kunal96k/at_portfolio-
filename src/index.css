@@ -15,6 +15,15 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+    --scrollbar-size: 6px;
+    --scrollbar-track: #F1F2F5;
+    --scrollbar-thumb: #C8CBD4;
+    --scrollbar-thumb-hover: #A6ABB8;
+    --scrollbar-thumb-active: #878D9C;
+  }
+
   html {
     font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
     color: #303030;
@@ -23,8 +32,13 @@
   }
 
   html.dark {
+    color-scheme: dark;
     color: #FFFFFF;
     background-color: #1A1A1B;
+    --scrollbar-track: #232326;
+    --scrollbar-thumb: #4D4E56;
+    --scrollbar-thumb-hover: #696B76;
+    --scrollbar-thumb-active: #858895;
   }
 
   body {
@@ -39,6 +53,42 @@
   html.dark body {
     background-color: #1A1A1B;
     color: #FFFFFF;
+  }
+}
+
+/* Thin custom scrollbar with light-grey thumb that adapts dynamically to light and dark themes */
+::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-active);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
+/* Standard Firefox fallback (excluded in Chromium/WebKit so rounded pill ::-webkit-scrollbar stays active) */
+@supports not selector(::-webkit-scrollbar) {
+  html,
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 }
 

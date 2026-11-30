@@ -6,16 +6,14 @@ import {
   CalendarClock,
   Clock,
   FileText,
-  Loader2,
   MessageSquare,
   Paperclip,
-  Search,
-  Sparkles,
-  X,
 } from 'lucide-react';
 import { ContactSection } from '../components/ContactSection';
+import { FeaturedBadge } from '../components/FeaturedBadge';
 import { OutlineButton } from '../components/OutlineButton';
 import { PublicDetailModal } from '../components/PublicDetailModal';
+import { PublicFilterToolbar } from '../components/PublicFilterToolbar';
 import { PublicPagination } from '../components/PublicPagination';
 import { SafeImage } from '../components/SafeImage';
 import { TruncatedTextWithMore } from '../components/TruncatedTextWithMore';
@@ -84,111 +82,50 @@ export function BlogsPage({ onNavigate }: BlogsPageProps) {
             </p>
           </motion.div>
 
-          {/* Dynamic Category Pills + Search + Sort Bar */}
+          {/* Shared Search, Filter & Sort Toolbar */}
           {(pageData.totalItems > 0 || hasActiveFilter) && (
-            <div className="mt-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <div
-                role="tablist"
-                aria-label="Filter blog articles by category"
-                className="flex flex-wrap items-center gap-2.5"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={query.category === 'All'}
-                  onClick={() => setCategory('All')}
-                  className={`rounded-full px-5 py-2.5 text-[14px] transition-colors cursor-pointer min-h-[44px] ${
-                    query.category === 'All'
-                      ? 'bg-[#5E67E6] dark:bg-[#D0FF71] text-white dark:text-[#1A1A1B] font-medium'
-                      : 'bg-[#F5F5F5] dark:bg-[#2C2C2D] text-[#303030] dark:text-white/85 font-light hover:bg-[#EAEAEA] dark:hover:bg-[#38383A]'
-                  }`}
-                >
-                  All Guides
-                </button>
-                {pageData.availableCategories.map((cat) => {
-                  const selected =
-                    query.category.toLowerCase() === cat.toLowerCase();
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => setCategory(cat)}
-                      className={`rounded-full px-5 py-2.5 text-[14px] transition-colors cursor-pointer min-h-[44px] ${
-                        selected
-                          ? 'bg-[#5E67E6] dark:bg-[#D0FF71] text-white dark:text-[#1A1A1B] font-medium'
-                          : 'bg-[#F5F5F5] dark:bg-[#2C2C2D] text-[#303030] dark:text-white/85 font-light hover:bg-[#EAEAEA] dark:hover:bg-[#38383A]'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                <div className="relative min-w-0 sm:w-[270px]">
-                  <Search
-                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#5C5C5C] dark:text-white/60"
-                    aria-hidden="true"
-                  />
-                  <input
-                    type="text"
-                    maxLength={120}
-                    value={query.search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        flushSearch(query.search);
-                      }
-                    }}
-                    placeholder="Search articles, topics, tags..."
-                    aria-label="Search blog articles"
-                    className="h-[44px] w-full rounded-full border border-[#303030]/15 dark:border-white/15 bg-[#F5F5F5] dark:bg-[#2C2C2D] py-2 pr-10 pl-10 text-[13.5px] text-[#303030] dark:text-white placeholder:text-[#64748B] focus:border-[#5E67E6] dark:focus:border-[#D0FF71] focus:outline-none"
-                  />
-                  <div className="absolute top-1/2 right-2.5 flex -translate-y-1/2 items-center gap-1">
-                    {(loading || isDebouncing) && (
-                      <Loader2
-                        className="h-3.5 w-3.5 animate-spin text-[#5E67E6] dark:text-[#D0FF71]"
-                        aria-hidden="true"
-                      />
-                    )}
-                    {query.search && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSearch('');
-                          flushSearch('');
-                        }}
-                        aria-label="Clear blogs search"
-                        className="flex h-6 w-6 items-center justify-center rounded-full text-[#5C5C5C] hover:bg-black/5 dark:text-white/70"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <select
-                  aria-label="Sort blog articles"
-                  value={`${query.sortBy}:${query.sortDir}`}
-                  onChange={(e) => {
-                    const [sortBy, sortDir] = e.target.value.split(':') as [
-                      'displayOrder' | 'createdAt' | 'viewsCount',
-                      'asc' | 'desc',
-                    ];
-                    setSort(sortBy, sortDir);
-                  }}
-                  className="h-[44px] rounded-full border border-[#303030]/15 dark:border-white/15 bg-[#F5F5F5] dark:bg-[#2C2C2D] px-4 text-[13.5px] text-[#303030] dark:text-white focus:border-[#5E67E6] dark:focus:border-[#D0FF71] focus:outline-none"
-                >
-                  <option value="displayOrder:asc">Most Viewed &amp; Order</option>
-                  <option value="createdAt:desc">Latest Articles</option>
-                  <option value="viewsCount:desc">Highest Views</option>
-                </select>
-              </div>
-            </div>
+            <PublicFilterToolbar
+              className="mt-10"
+              tabsAriaLabel="Filter blog articles by category"
+              tabs={[
+                { value: 'All', label: 'All' },
+                ...pageData.availableCategories.map((cat) => ({
+                  value: cat,
+                  label: cat,
+                })),
+              ]}
+              activeTab={query.category}
+              onTabChange={setCategory}
+              searchValue={query.search}
+              searchPlaceholder="Search articles, topics, tags..."
+              searchAriaLabel="Search blog articles"
+              clearSearchAriaLabel="Clear blogs search"
+              onSearchChange={setSearch}
+              onSearchSubmit={() => flushSearch(query.search)}
+              onClearSearch={() => {
+                setSearch('');
+                flushSearch('');
+              }}
+              isSearching={loading || isDebouncing}
+              sort={{
+                ariaLabel: 'Sort blog articles',
+                value: `${query.sortBy}:${query.sortDir}`,
+                options: [
+                  { value: 'displayOrder:asc', label: 'Most Viewed & Order' },
+                  { value: 'createdAt:desc', label: 'Latest Articles' },
+                  { value: 'viewsCount:desc', label: 'Highest Views' },
+                ],
+                onChange: (value) => {
+                  const [sortBy, sortDir] = value.split(':') as [
+                    'displayOrder' | 'createdAt' | 'viewsCount',
+                    'asc' | 'desc',
+                  ];
+                  setSort(sortBy, sortDir);
+                },
+              }}
+              showReset={hasActiveFilter}
+              onReset={resetFilters}
+            />
           )}
 
           {/* Loading Skeleton or Clean Empty State UI */}
@@ -294,10 +231,7 @@ export function BlogsPage({ onNavigate }: BlogsPageProps) {
                         loading="eager"
                         className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
                       />
-                      <span className="absolute top-5 left-5 inline-flex items-center gap-1.5 rounded-full bg-[#5E67E6] dark:bg-[#D0FF71] px-5 py-1.5 font-display text-[18px] sm:text-[22px] font-bold uppercase tracking-wide text-white dark:text-[#1A1A1B] shadow-md">
-                        <Sparkles className="w-4 h-4" aria-hidden="true" />
-                        <span>MOST VIEWED</span>
-                      </span>
+                      <FeaturedBadge className="pointer-events-none absolute top-4 right-4 px-3.5 py-1 text-[12px]" />
                     </div>
 
                     <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -366,10 +300,7 @@ export function BlogsPage({ onNavigate }: BlogsPageProps) {
                             className="w-full h-full object-cover transition-transform duration-600 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
                           />
                           {post.featured && (
-                            <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1 rounded-full bg-[#5E67E6] dark:bg-[#D0FF71] px-3 py-1 font-display text-[12px] font-bold uppercase tracking-wide text-white dark:text-[#1A1A1B] shadow">
-                              <Sparkles className="w-3 h-3" aria-hidden="true" />
-                              <span>MOST VIEWED</span>
-                            </span>
+                            <FeaturedBadge className="pointer-events-none absolute top-3 right-3" />
                           )}
                         </div>
 
@@ -429,6 +360,7 @@ export function BlogsPage({ onNavigate }: BlogsPageProps) {
                         <span className="inline-flex items-center rounded-full border border-[#5E67E6] dark:border-[#D0FF71] px-3.5 py-0.5 text-[12.5px] font-medium text-[#5E67E6] dark:text-[#D0FF71]">
                           {selectedPost.category}
                         </span>
+                        {selectedPost.featured && <FeaturedBadge />}
                         <span className="text-[13px] font-light text-[#5C5C5C] dark:text-white/70">
                           {selectedPost.guideLabel}
                         </span>

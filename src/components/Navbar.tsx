@@ -27,6 +27,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Testimonials', href: '/testimonials', page: 'testimonials' },
   { label: 'Blogs', href: '/blogs', page: 'blogs', matchPages: ['blogs', 'blog-detail'] },
   { label: 'Gallery', href: '/gallery', page: 'gallery' },
+  { label: 'Videos', href: '/videos', page: 'videos' },
 ];
 
 function RollingNavLink({

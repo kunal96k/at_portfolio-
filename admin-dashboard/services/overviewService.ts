@@ -16,6 +16,9 @@ export interface OverviewKpis {
   totalBlogViews: number;
   totalGallery: number;
   publishedGallery: number;
+  totalVideos: number;
+  publishedVideos: number;
+  featuredVideos: number;
   totalTestimonials: number;
   publishedTestimonials: number;
   featuredTestimonials: number;
@@ -105,6 +108,17 @@ export interface RecentGalleryItem {
   timestamp: string | null;
 }
 
+export interface RecentVideoItem {
+  id: number;
+  videoCode: string;
+  title: string;
+  category: string;
+  videoType: string;
+  status: string;
+  featured: boolean;
+  timestamp: string | null;
+}
+
 export interface RecentTestimonialItem {
   id: number;
   testimonialCode: string;
@@ -126,6 +140,7 @@ export interface DashboardOverviewData {
   recentBlogs: RecentBlogItem[];
   recentResources: RecentResourceItem[];
   recentGallery: RecentGalleryItem[];
+  recentVideos: RecentVideoItem[];
   recentTestimonials: RecentTestimonialItem[];
 }
 
@@ -155,6 +170,9 @@ export function normalizeDashboardOverview(
       : [],
     recentGallery: Array.isArray(raw.recentGallery)
       ? raw.recentGallery.slice(0, DASHBOARD_RECENT_LIMIT)
+      : [],
+    recentVideos: Array.isArray(raw.recentVideos)
+      ? raw.recentVideos.slice(0, DASHBOARD_RECENT_LIMIT)
       : [],
     recentTestimonials: Array.isArray(raw.recentTestimonials)
       ? raw.recentTestimonials.slice(0, DASHBOARD_RECENT_LIMIT)

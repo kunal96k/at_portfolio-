@@ -17,6 +17,7 @@ const QUICK_LINKS = [
   { label: 'Student Testimonials', path: '/testimonials' },
   { label: 'Blogs & Guides', path: '/blogs' },
   { label: 'Lab Gallery', path: '/gallery' },
+  { label: 'Videos', path: '/videos' },
   { label: 'Contact & Admissions', path: '/contact' },
   { label: 'Privacy Policy', path: '/privacy-policy' },
 ];

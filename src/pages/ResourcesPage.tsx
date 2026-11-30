@@ -12,10 +12,8 @@ import {
   Mail,
   MessageCircle,
   Phone,
-  Search,
   ShieldCheck,
   Terminal,
-  X,
 } from 'lucide-react';
 import {
   ContactSection,
@@ -23,6 +21,7 @@ import {
 } from '../components/ContactSection';
 import { OutlineButton } from '../components/OutlineButton';
 import { ProtectedResourcePreviewModal } from '../components/ProtectedResourcePreviewModal';
+import { PublicFilterToolbar } from '../components/PublicFilterToolbar';
 import { PublicPagination } from '../components/PublicPagination';
 import { TruncatedTextWithMore } from '../components/TruncatedTextWithMore';
 import { PROFILE } from '../data/portfolioData';
@@ -183,94 +182,50 @@ export function ResourcesPage({ onNavigate }: ResourcesPageProps) {
             </div>
           </div>
 
-          {/* Search + Section Tabs + Domain Filter */}
-          <div className="mt-9 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div
-              role="tablist"
-              aria-label="Filter study materials"
-              className="flex flex-wrap items-center gap-2.5"
-            >
-              {RESOURCE_FILTERS.map((tab) => {
-                const selected = query.sectionType === tab;
-                return (
-                  <button
-                    key={tab}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => setSectionType(tab)}
-                    className={`rounded-full px-5 py-2.5 text-[14px] transition-colors cursor-pointer min-h-[44px] ${selected
-                      ? 'bg-[#5E67E6] dark:bg-[#D0FF71] text-white dark:text-[#1A1A1B] font-medium'
-                      : 'bg-[#F5F5F5] dark:bg-[#2C2C2D] text-[#303030] dark:text-white/85 font-light hover:bg-[#EAEAEA] dark:hover:bg-[#38383A]'
-                      }`}
-                  >
-                    {tab}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-              <div className="relative min-w-0 sm:w-[270px]">
-                <Search
-                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#5C5C5C] dark:text-white/60"
-                  aria-hidden="true"
-                />
-                <input
-                  type="text"
-                  maxLength={120}
-                  value={query.search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      flushSearch(query.search);
-                    }
-                  }}
-                  placeholder="Search notes, topics, PDF..."
-                  aria-label="Search study notes"
-                  className="h-[44px] w-full rounded-full border border-[#303030]/15 dark:border-white/15 bg-[#F5F5F5] dark:bg-[#2C2C2D] py-2 pr-10 pl-10 text-[13.5px] text-[#303030] dark:text-white placeholder:text-[#64748B] focus:border-[#5E67E6] dark:focus:border-[#D0FF71] focus:outline-none"
-                />
-                <div className="absolute top-1/2 right-2.5 flex -translate-y-1/2 items-center gap-1">
-                  {(loading || isDebouncing) && (
-                    <Loader2
-                      className="h-3.5 w-3.5 animate-spin text-[#5E67E6] dark:text-[#D0FF71]"
-                      aria-hidden="true"
-                    />
-                  )}
-                  {query.search && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearch('');
-                        flushSearch('');
-                      }}
-                      aria-label="Clear notes search"
-                      className="flex h-6 w-6 items-center justify-center rounded-full text-[#5C5C5C] hover:bg-black/5 dark:text-white/70"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {pageData.availableDomains.length > 0 && (
-                <select
-                  aria-label="Filter by subject domain"
-                  value={query.domain}
-                  onChange={(e) => setDomain(e.target.value)}
-                  className="h-[44px] rounded-full border border-[#303030]/15 dark:border-white/15 bg-[#F5F5F5] dark:bg-[#2C2C2D] px-4 text-[13.5px] text-[#303030] dark:text-white focus:border-[#5E67E6] dark:focus:border-[#D0FF71] focus:outline-none"
-                >
-                  <option value="All">All Domains</option>
-                  {pageData.availableDomains.map((dom) => (
-                    <option key={dom} value={dom}>
-                      {dom}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
-          </div>
+          {/* Shared Search, Section Tabs & Domain Filter Toolbar */}
+          <PublicFilterToolbar
+            className="mt-9"
+            tabsAriaLabel="Filter study materials"
+            tabs={RESOURCE_FILTERS.map((tab) => ({
+              value: tab,
+              label: tab,
+            }))}
+            activeTab={query.sectionType}
+            onTabChange={(nextTab) =>
+              setSectionType(nextTab as (typeof RESOURCE_FILTERS)[number])
+            }
+            searchValue={query.search}
+            searchPlaceholder="Search notes, topics, PDF..."
+            searchAriaLabel="Search study notes"
+            clearSearchAriaLabel="Clear notes search"
+            onSearchChange={setSearch}
+            onSearchSubmit={() => flushSearch(query.search)}
+            onClearSearch={() => {
+              setSearch('');
+              flushSearch('');
+            }}
+            isSearching={loading || isDebouncing}
+            extraSelects={
+              pageData.availableDomains.length > 0
+                ? [
+                    {
+                      ariaLabel: 'Filter by subject domain',
+                      value: query.domain,
+                      options: [
+                        { value: 'All', label: 'All Domains' },
+                        ...pageData.availableDomains.map((dom) => ({
+                          value: dom,
+                          label: dom,
+                        })),
+                      ],
+                      onChange: setDomain,
+                    },
+                  ]
+                : []
+            }
+            showReset={hasActiveFilter}
+            onReset={resetFilters}
+          />
 
           {/* Loading Skeleton, Empty State, or Resource Cards */}
           {loading && visibleResources.length === 0 ? (

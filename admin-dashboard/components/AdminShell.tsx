@@ -7,6 +7,7 @@ import {
   ChevronRight,
   ExternalLink,
   FileText,
+  Film,
   GraduationCap,
   Image as ImageIcon,
   LayoutDashboard,
@@ -70,6 +71,7 @@ interface AdminShellProps {
   resourcesCount?: number;
   blogsCount?: number;
   galleryCount?: number;
+  videosCount?: number;
   testimonialsCount?: number;
   onSignOut?: () => void;
   children: ReactNode;
@@ -92,6 +94,7 @@ const MORE_SHEET_SECTIONS: AdminSectionId[] = [
   'blogs',
   'resources',
   'gallery',
+  'videos',
   'testimonials',
 ];
 
@@ -113,6 +116,7 @@ export function AdminShell({
   resourcesCount,
   blogsCount,
   galleryCount,
+  videosCount,
   testimonialsCount,
   onSignOut,
   children,
@@ -202,6 +206,16 @@ export function AdminShell({
         badgeCount: galleryCount,
       },
       {
+        id: 'videos',
+        label: 'Videos',
+        shortLabel: 'Videos',
+        description: 'YouTube, Drive, and uploaded video library',
+        group: 'publishing',
+        keywords: ['videos', 'youtube', 'drive', 'clips', 'recordings'],
+        icon: Film,
+        badgeCount: videosCount,
+      },
+      {
         id: 'enquiries',
         label: 'Enquiries',
         shortLabel: 'Enquiries',
@@ -224,7 +238,7 @@ export function AdminShell({
         badgeCount: testimonialsCount,
       },
     ],
-    [batchesCount, coursesCount, resourcesCount, blogsCount, galleryCount, testimonialsCount, enquiriesCount, unreadEnquiriesCount]
+    [batchesCount, coursesCount, resourcesCount, blogsCount, galleryCount, videosCount, testimonialsCount, enquiriesCount, unreadEnquiriesCount]
   );
 
   const sidebarGroups: SidebarGroupDef<NavItemConfig>[] = useMemo(

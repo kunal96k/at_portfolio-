@@ -22,6 +22,7 @@ const ALL_TEST_ROUTES: AppRoute[] = [
   { page: 'blogs' },
   ...BLOGS.map((b): AppRoute => ({ page: 'blog-detail', slug: b.slug })),
   { page: 'gallery' },
+  { page: 'videos' },
 ];
 
 test('every public route generates optimal SEO title (<=65 chars), description (120-160 chars), canonical, and JSON-LD', () => {
@@ -82,7 +83,7 @@ test('public/robots.txt and public/sitemap.xml exist and list every public route
   assert.match(robots, /Sitemap:\s*https:\/\/.*\/sitemap\.xml/);
 
   const expectedPaths = getAllPublicSitemapPaths();
-  assert.equal(expectedPaths.length, 18);
+  assert.equal(expectedPaths.length, 19);
   for (const routePath of expectedPaths) {
     const expectedLoc = `${DEFAULT_SITE_ORIGIN}${routePath}`;
     assert.ok(

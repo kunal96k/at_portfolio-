@@ -36,6 +36,7 @@ export type AppRoute =
   | { page: 'resources' }
   | { page: 'testimonials' }
   | { page: 'gallery' }
+  | { page: 'videos' }
   | { page: 'projects' }
   | { page: 'project-detail'; slug: string }
   | { page: 'blogs' }
@@ -507,6 +508,9 @@ export function parseRoute(pathname: string): AppRoute {
   }
   if (clean === '/gallery') {
     return { page: 'gallery' };
+  }
+  if (clean === '/videos') {
+    return { page: 'videos' };
   }
   if (clean === '/projects') {
     return { page: 'projects' };

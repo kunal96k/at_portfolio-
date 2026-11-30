@@ -1,14 +1,9 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import {
-  Loader2,
-  MessageSquareQuote,
-  Search,
-  Sparkles,
-  X,
-} from 'lucide-react';
+import { MessageSquareQuote } from 'lucide-react';
 import { ContactSection } from '../components/ContactSection';
 import { OutlineButton } from '../components/OutlineButton';
+import { PublicFilterToolbar } from '../components/PublicFilterToolbar';
 import { PublicPagination } from '../components/PublicPagination';
 import {
   TestimonialCard,
@@ -73,124 +68,54 @@ export function TestimonialsPage({ onNavigate }: TestimonialsPageProps) {
             </motion.div>
           </div>
 
-          {/* Course Track Filter Pills + Featured Toggle + Search + Sort Bar */}
+          {/* Shared Search, Filter & Sort Toolbar */}
           {(pageData.totalItems > 0 || hasActiveFilter) && (
-            <div className="mt-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <div
-                role="tablist"
-                aria-label="Filter student testimonials by course track"
-                className="flex flex-wrap items-center gap-2.5"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={query.courseTrack === 'All'}
-                  onClick={() => setCourseTrack('All')}
-                  className={`rounded-full px-5 py-2.5 text-[14px] transition-colors cursor-pointer min-h-[44px] ${
-                    query.courseTrack === 'All'
-                      ? 'bg-[#5E67E6] dark:bg-[#D0FF71] text-white dark:text-[#1A1A1B] font-medium'
-                      : 'bg-[#F5F5F5] dark:bg-[#2C2C2D] text-[#303030] dark:text-white/85 font-light hover:bg-[#EAEAEA] dark:hover:bg-[#38383A]'
-                  }`}
-                >
-                  All Stories
-                </button>
-                {pageData.availableCourseTracks.map((track) => {
-                  const selected =
-                    query.courseTrack.toLowerCase() === track.toLowerCase();
-                  return (
-                    <button
-                      key={track}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => setCourseTrack(track)}
-                      className={`rounded-full px-5 py-2.5 text-[14px] transition-colors cursor-pointer min-h-[44px] ${
-                        selected
-                          ? 'bg-[#5E67E6] dark:bg-[#D0FF71] text-white dark:text-[#1A1A1B] font-medium'
-                          : 'bg-[#F5F5F5] dark:bg-[#2C2C2D] text-[#303030] dark:text-white/85 font-light hover:bg-[#EAEAEA] dark:hover:bg-[#38383A]'
-                      }`}
-                    >
-                      {track}
-                    </button>
-                  );
-                })}
-                <button
-                  type="button"
-                  aria-pressed={query.featuredOnly}
-                  onClick={() => setFeaturedOnly(!query.featuredOnly)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[13.5px] transition-colors cursor-pointer min-h-[44px] ${
-                    query.featuredOnly
-                      ? 'bg-[#5E67E6] dark:bg-[#D0FF71] text-white dark:text-[#1A1A1B] font-medium'
-                      : 'border border-[#303030]/15 dark:border-white/15 bg-transparent text-[#303030] dark:text-white/85 hover:bg-[#F5F5F5] dark:hover:bg-[#2C2C2D]'
-                  }`}
-                >
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Featured</span>
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                <div className="relative min-w-0 sm:w-[250px]">
-                  <Search
-                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#5C5C5C] dark:text-white/60"
-                    aria-hidden="true"
-                  />
-                  <input
-                    type="text"
-                    maxLength={120}
-                    value={query.search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        flushSearch(query.search);
-                      }
-                    }}
-                    placeholder="Search students, roles, companies..."
-                    aria-label="Search student testimonials"
-                    className="h-[44px] w-full rounded-full border border-[#303030]/15 dark:border-white/15 bg-[#F5F5F5] dark:bg-[#2C2C2D] py-2 pr-10 pl-10 text-[13.5px] text-[#303030] dark:text-white placeholder:text-[#64748B] focus:border-[#5E67E6] dark:focus:border-[#D0FF71] focus:outline-none"
-                  />
-                  <div className="absolute top-1/2 right-2.5 flex -translate-y-1/2 items-center gap-1">
-                    {(loading || isDebouncing) && (
-                      <Loader2
-                        className="h-3.5 w-3.5 animate-spin text-[#5E67E6] dark:text-[#D0FF71]"
-                        aria-hidden="true"
-                      />
-                    )}
-                    {query.search && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSearch('');
-                          flushSearch('');
-                        }}
-                        aria-label="Clear testimonials search"
-                        className="flex h-6 w-6 items-center justify-center rounded-full text-[#5C5C5C] hover:bg-black/5 dark:text-white/70"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <select
-                  aria-label="Sort student testimonials"
-                  value={`${query.sortBy}:${query.sortDir}`}
-                  onChange={(e) => {
-                    const [sortBy, sortDir] = e.target.value.split(':') as [
-                      'displayOrder' | 'createdAt' | 'studentName',
-                      'asc' | 'desc',
-                    ];
-                    setSort(sortBy, sortDir);
-                  }}
-                  className="h-[44px] rounded-full border border-[#303030]/15 dark:border-white/15 bg-[#F5F5F5] dark:bg-[#2C2C2D] px-4 text-[13.5px] text-[#303030] dark:text-white focus:border-[#5E67E6] dark:focus:border-[#D0FF71] focus:outline-none"
-                >
-                  <option value="displayOrder:asc">Featured &amp; Order</option>
-                  <option value="createdAt:desc">Recently Added</option>
-                  <option value="studentName:asc">Student Name (A–Z)</option>
-                </select>
-              </div>
-            </div>
+            <PublicFilterToolbar
+              className="mt-10"
+              tabsAriaLabel="Filter student testimonials by course track"
+              tabs={[
+                { value: 'All', label: 'All' },
+                ...pageData.availableCourseTracks.map((track) => ({
+                  value: track,
+                  label: track,
+                })),
+              ]}
+              activeTab={query.courseTrack}
+              onTabChange={setCourseTrack}
+              featuredToggle={{
+                active: query.featuredOnly,
+                onToggle: () => setFeaturedOnly(!query.featuredOnly),
+              }}
+              searchValue={query.search}
+              searchPlaceholder="Search students, roles, companies..."
+              searchAriaLabel="Search student testimonials"
+              clearSearchAriaLabel="Clear testimonials search"
+              onSearchChange={setSearch}
+              onSearchSubmit={() => flushSearch(query.search)}
+              onClearSearch={() => {
+                setSearch('');
+                flushSearch('');
+              }}
+              isSearching={loading || isDebouncing}
+              sort={{
+                ariaLabel: 'Sort student testimonials',
+                value: `${query.sortBy}:${query.sortDir}`,
+                options: [
+                  { value: 'displayOrder:asc', label: 'Featured & Order' },
+                  { value: 'createdAt:desc', label: 'Recently Added' },
+                  { value: 'studentName:asc', label: 'Student Name (A–Z)' },
+                ],
+                onChange: (value) => {
+                  const [sortBy, sortDir] = value.split(':') as [
+                    'displayOrder' | 'createdAt' | 'studentName',
+                    'asc' | 'desc',
+                  ];
+                  setSort(sortBy, sortDir);
+                },
+              }}
+              showReset={hasActiveFilter}
+              onReset={resetFilters}
+            />
           )}
 
           {/* Testimonials Grid, Skeleton Loaders, or Verified Empty State */}

@@ -5,17 +5,16 @@ import {
   ChevronDown,
   Clock,
   Download,
-  Loader2,
   MapPin,
-  Search,
   Users,
-  X,
 } from 'lucide-react';
 import { BatchEmptyStateCard } from '../components/BatchEmptyStateCard';
 import { BatchEmptyStateModal } from '../components/BatchEmptyStateModal';
 import { ContactSection } from '../components/ContactSection';
+import { FeaturedBadge } from '../components/FeaturedBadge';
 import { OutlineButton } from '../components/OutlineButton';
 import { PublicDetailModal } from '../components/PublicDetailModal';
+import { PublicFilterToolbar } from '../components/PublicFilterToolbar';
 import { PublicPagination } from '../components/PublicPagination';
 import { SafeImage } from '../components/SafeImage';
 import { TruncatedTextWithMore } from '../components/TruncatedTextWithMore';
@@ -114,111 +113,51 @@ export function UpcomingTrainingPage({
             </motion.div>
           </div>
 
-          {/* Dynamic Category Pills + Search + Sort Bar (Server-Side Filtered) */}
+          {/* Shared Search, Filter & Sort Toolbar */}
           {(pageData.totalItems > 0 || hasActiveFilter) && (
-            <div className="mt-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <div
-                role="tablist"
-                aria-label="Filter upcoming training batches"
-                className="flex flex-wrap items-center gap-2.5"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={query.category === 'All'}
-                  onClick={() => setCategory('All')}
-                  className={`rounded-full px-5 py-2.5 text-[14px] transition-colors cursor-pointer min-h-[44px] ${
-                    query.category === 'All'
-                      ? 'bg-[#5E67E6] dark:bg-[#D0FF71] text-white dark:text-[#1A1A1B] font-medium'
-                      : 'bg-[#F5F5F5] dark:bg-[#2C2C2D] text-[#303030] dark:text-white/85 font-light hover:bg-[#EAEAEA] dark:hover:bg-[#38383A]'
-                  }`}
-                >
-                  All Batches
-                </button>
-                {pageData.availableCategories.map((cat) => {
-                  const selected = query.category === cat;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => setCategory(cat)}
-                      className={`rounded-full px-5 py-2.5 text-[14px] transition-colors cursor-pointer min-h-[44px] ${
-                        selected
-                          ? 'bg-[#5E67E6] dark:bg-[#D0FF71] text-white dark:text-[#1A1A1B] font-medium'
-                          : 'bg-[#F5F5F5] dark:bg-[#2C2C2D] text-[#303030] dark:text-white/85 font-light hover:bg-[#EAEAEA] dark:hover:bg-[#38383A]'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="relative min-w-[230px] flex-1 sm:w-[270px] sm:flex-none">
-                  <Search
-                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#5C5C5C] dark:text-white/60"
-                    aria-hidden="true"
-                  />
-                  <input
-                    type="text"
-                    maxLength={120}
-                    value={query.search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        flushSearch(query.search);
-                      }
-                    }}
-                    placeholder="Search batches…"
-                    aria-label="Search upcoming batches"
-                    className="h-[44px] w-full rounded-full border border-[#303030]/15 dark:border-white/15 bg-[#F5F5F5] dark:bg-[#2C2C2D] pr-12 pl-10 text-[14px] text-[#303030] dark:text-white placeholder:text-[#5C5C5C]/70 dark:placeholder:text-white/50 focus:border-[#5E67E6] dark:focus:border-[#D0FF71] focus:outline-none"
-                  />
-                  <div className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-1">
-                    {(isDebouncing || (loading && batches.length > 0)) && (
-                      <Loader2
-                        className="h-3.5 w-3.5 animate-spin text-[#5E67E6] dark:text-[#D0FF71]"
-                        aria-hidden="true"
-                      />
-                    )}
-                    {query.search && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSearch('');
-                          flushSearch('');
-                        }}
-                        aria-label="Clear batch search"
-                        className="flex h-6 w-6 items-center justify-center rounded-full text-[#5C5C5C] hover:bg-black/5 dark:text-white/70"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <select
-                  aria-label="Sort upcoming batches"
-                  value={`${query.sortBy}:${query.sortDir}`}
-                  onChange={(e) => {
-                    const [sortBy, sortDir] = e.target.value.split(':') as [
-                      PublicBatchSortBy,
-                      'asc' | 'desc',
-                    ];
-                    setSort(sortBy, sortDir);
-                  }}
-                  className="h-[44px] rounded-full border border-[#303030]/15 dark:border-white/15 bg-[#F5F5F5] dark:bg-[#2C2C2D] px-4 text-[13.5px] text-[#303030] dark:text-white focus:border-[#5E67E6] dark:focus:border-[#D0FF71] focus:outline-none"
-                >
-                  <option value="displayOrder:asc">Upcoming Schedule</option>
-                  <option value="batchStartAt:asc">Starting Soonest</option>
-                  <option value="createdAt:desc">Latest Batches</option>
-                  <option value="title:asc">Title (A–Z)</option>
-                </select>
-              </div>
-            </div>
+            <PublicFilterToolbar
+              className="mt-10"
+              tabsAriaLabel="Filter upcoming training batches"
+              tabs={[
+                { value: 'All', label: 'All' },
+                ...pageData.availableCategories.map((cat) => ({
+                  value: cat,
+                  label: cat,
+                })),
+              ]}
+              activeTab={query.category}
+              onTabChange={setCategory}
+              searchValue={query.search}
+              searchPlaceholder="Search batches…"
+              searchAriaLabel="Search upcoming batches"
+              clearSearchAriaLabel="Clear batch search"
+              onSearchChange={setSearch}
+              onSearchSubmit={() => flushSearch(query.search)}
+              onClearSearch={() => {
+                setSearch('');
+                flushSearch('');
+              }}
+              isSearching={isDebouncing || (loading && batches.length > 0)}
+              sort={{
+                ariaLabel: 'Sort upcoming batches',
+                value: `${query.sortBy}:${query.sortDir}`,
+                options: [
+                  { value: 'displayOrder:asc', label: 'Upcoming Schedule' },
+                  { value: 'batchStartAt:asc', label: 'Starting Soonest' },
+                  { value: 'createdAt:desc', label: 'Latest Batches' },
+                  { value: 'title:asc', label: 'Title (A–Z)' },
+                ],
+                onChange: (value) => {
+                  const [sortBy, sortDir] = value.split(':') as [
+                    PublicBatchSortBy,
+                    'asc' | 'desc',
+                  ];
+                  setSort(sortBy, sortDir);
+                },
+              }}
+              showReset={hasActiveFilter}
+              onReset={resetFilters}
+            />
           )}
 
           {/* Loading Skeleton, Empty State UI, or Upcoming Batch Cards matching Home Layout */}
@@ -297,12 +236,15 @@ export function UpcomingTrainingPage({
                       }}
                       className="group flex h-full flex-col overflow-hidden rounded-[22px] bg-[#F5F5F5] dark:bg-[#2C2C2D]"
                     >
-                      <div className="aspect-[16/10] w-full overflow-hidden bg-[#E2E2E5] dark:bg-[#1F1F21]">
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#E2E2E5] dark:bg-[#1F1F21]">
                         <SafeImage
                           src={program.coverImage}
                           alt={program.title}
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
+                        {program.featured && (
+                          <FeaturedBadge className="pointer-events-none absolute top-3 right-3" />
+                        )}
                       </div>
 
                       <div className="flex flex-1 flex-col p-6">
@@ -473,6 +415,7 @@ export function UpcomingTrainingPage({
                             {selectedBatch.learningLevel}
                           </span>
                         )}
+                        {selectedBatch.featured && <FeaturedBadge />}
                       </div>
                       <span className="text-[12.5px] font-medium text-[#5C5C5C] dark:text-white/70">
                         {formatBatchDateDisplay(selectedBatch.batchDate)}

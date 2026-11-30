@@ -25,6 +25,9 @@ function buildDummyOverviewPayload(countPerList: number): DashboardOverviewData 
       totalBlogViews: 340,
       totalGallery: countPerList,
       publishedGallery: 6,
+      totalVideos: countPerList,
+      publishedVideos: 4,
+      featuredVideos: 2,
       totalTestimonials: countPerList,
       publishedTestimonials: 5,
       featuredTestimonials: 2,
@@ -98,6 +101,16 @@ function buildDummyOverviewPayload(countPerList: number): DashboardOverviewData 
       featured: false,
       timestamp: '2026-11-26 10:00:00',
     })),
+    recentVideos: makeItems((i) => ({
+      id: i,
+      videoCode: `VIDEO-00${i}`,
+      title: `Video ${i}`,
+      category: 'Lab Demo',
+      videoType: 'YOUTUBE',
+      status: 'Published',
+      featured: false,
+      timestamp: '2026-11-26 10:00:00',
+    })),
     recentTestimonials: makeItems((i) => ({
       id: i,
       testimonialCode: `TEST-00${i}`,
@@ -120,6 +133,7 @@ test('normalizeDashboardOverview strictly clamps every recent list to top 5', ()
   assert.equal(normalized.recentBlogs.length, DASHBOARD_RECENT_LIMIT);
   assert.equal(normalized.recentResources.length, DASHBOARD_RECENT_LIMIT);
   assert.equal(normalized.recentGallery.length, DASHBOARD_RECENT_LIMIT);
+  assert.equal(normalized.recentVideos.length, DASHBOARD_RECENT_LIMIT);
   assert.equal(normalized.recentTestimonials.length, DASHBOARD_RECENT_LIMIT);
   assert.equal(normalized.recentEnquiries[0].name, 'Lead 1');
   assert.equal(normalized.recentEnquiries[4].name, 'Lead 5');

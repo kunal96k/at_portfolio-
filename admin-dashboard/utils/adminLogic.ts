@@ -22,6 +22,11 @@ import type {
   GalleryFormPayload,
   GalleryValidationErrors,
 } from '../gallery/types/gallery';
+import type {
+  VideoFormPayload,
+  VideoValidationErrors,
+} from '../videos/types/video';
+import { containsDangerousMarkup, sanitizeSafeHref } from '../../src/utils/scrollMath';
 
 export function countWords(input: string): number {
   const trimmed = input.trim();
@@ -294,7 +299,8 @@ export function formatFileSize(bytes: number): string {
 }
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB (images)
-export const MAX_DOCUMENT_UPLOAD_BYTES = 50 * 1024 * 1024; // 50 MB (resources & study files)
+export const MAX_VIDEO_THUMBNAIL_BYTES = 10 * 1024 * 1024; // 10 MB (video thumbnails)
+export const MAX_DOCUMENT_UPLOAD_BYTES = 50 * 1024 * 1024; // 50 MB (resources, study files & small video clips)
 
 export interface FileValidationResult {
   valid: boolean;
@@ -901,6 +907,106 @@ export function validateGalleryForm(
 
   if (!values.imageUrl.trim()) {
     errors.imageUrl = 'Upload a gallery image or select a preset.';
+  }
+
+  if (!Number.isFinite(values.displayOrder) || values.displayOrder < 1) {
+    errors.displayOrder = 'Display order must be 1 or higher.';
+  }
+
+  return errors;
+}
+
+export const VIDEO_FIELD_LIMITS = {
+  titleMaxChars: 220,
+  titleMaxWords: 30,
+  categoryMaxChars: 80,
+  categoryMaxWords: 10,
+  descriptionMaxChars: 5000,
+  descriptionMaxWords: 500,
+  tagMaxChars: 40,
+  maxTags: 10,
+  maxFeaturedHomepage: 10,
+} as const;
+
+export function generateNextVideoCode(existingCodes: string[] = []): string {
+  const normalizedExisting = new Set(
+    existingCodes.map((c) => c.trim().toUpperCase()).filter(Boolean)
+  );
+  let maxNumber = 0;
+  for (const code of normalizedExisting) {
+    const match = /(\d+)$/.exec(code);
+    if (match) {
+      const num = Number(match[1]);
+      if (Number.isFinite(num) && num > maxNumber) {
+        maxNumber = num;
+      }
+    }
+  }
+  let nextNum = maxNumber + 1;
+  let candidate = `VIDEO-${String(nextNum).padStart(3, '0')}`;
+  while (normalizedExisting.has(candidate)) {
+    nextNum += 1;
+    candidate = `VIDEO-${String(nextNum).padStart(3, '0')}`;
+  }
+  return candidate;
+}
+
+export function validateVideoForm(
+  values: VideoFormPayload,
+  sourceMode: 'url' | 'upload'
+): VideoValidationErrors {
+  const errors: VideoValidationErrors = {};
+
+  const trimmedTitle = values.title.trim();
+  if (!trimmedTitle || trimmedTitle.length < 3) {
+    errors.title = 'Enter a video title (at least 3 characters).';
+  } else if (trimmedTitle.length > VIDEO_FIELD_LIMITS.titleMaxChars) {
+    errors.title = `Title cannot exceed ${VIDEO_FIELD_LIMITS.titleMaxChars} characters.`;
+  } else if (countWords(trimmedTitle) > VIDEO_FIELD_LIMITS.titleMaxWords) {
+    errors.title = `Title cannot exceed ${VIDEO_FIELD_LIMITS.titleMaxWords} words.`;
+  } else if (containsDangerousMarkup(trimmedTitle)) {
+    errors.title = 'Title cannot contain HTML tags or < > brackets.';
+  }
+
+  const trimmedCategory = values.category.trim();
+  if (!trimmedCategory || trimmedCategory.length < 2) {
+    errors.category = 'Select or enter a category (at least 2 characters).';
+  } else if (trimmedCategory.length > VIDEO_FIELD_LIMITS.categoryMaxChars) {
+    errors.category = `Category cannot exceed ${VIDEO_FIELD_LIMITS.categoryMaxChars} characters.`;
+  } else if (countWords(trimmedCategory) > VIDEO_FIELD_LIMITS.categoryMaxWords) {
+    errors.category = `Category cannot exceed ${VIDEO_FIELD_LIMITS.categoryMaxWords} words.`;
+  } else if (containsDangerousMarkup(trimmedCategory)) {
+    errors.category = 'Category cannot contain HTML tags or < > brackets.';
+  }
+
+  const trimmedDesc = values.description.trim();
+  if (trimmedDesc.length > VIDEO_FIELD_LIMITS.descriptionMaxChars) {
+    errors.description = `Description cannot exceed ${VIDEO_FIELD_LIMITS.descriptionMaxChars} characters.`;
+  } else if (
+    trimmedDesc &&
+    countWords(trimmedDesc) > VIDEO_FIELD_LIMITS.descriptionMaxWords
+  ) {
+    errors.description = `Description cannot exceed ${VIDEO_FIELD_LIMITS.descriptionMaxWords} words.`;
+  } else if (trimmedDesc && containsDangerousMarkup(trimmedDesc)) {
+    errors.description = 'Description cannot contain HTML tags or script markup.';
+  }
+
+  if (sourceMode === 'url') {
+    const rawUrl = values.originalUrl.trim();
+    if (!rawUrl) {
+      errors.originalUrl =
+        'Paste a YouTube, Google Drive, or direct video URL (or switch to Server Upload for clips <= 50 MB).';
+    } else if (!sanitizeSafeHref(rawUrl)) {
+      errors.originalUrl = 'Enter a valid http(s):// video URL.';
+    }
+  } else {
+    const hasUploadedClip = Boolean(
+      values.storedFilePath?.trim() || values.filePath?.trim()
+    );
+    if (!hasUploadedClip) {
+      errors.storedFilePath =
+        'Upload an MP4/WebM/OGG video clip (max 50 MB) or switch to External URL.';
+    }
   }
 
   if (!Number.isFinite(values.displayOrder) || values.displayOrder < 1) {

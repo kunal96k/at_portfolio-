@@ -7,10 +7,10 @@ import {
   Download,
   Eye,
   FileText,
-  Sparkles,
   User,
 } from 'lucide-react';
 import { sanitizeSafeHref, validateNewsletterEmail } from '../utils/scrollMath';
+import { FeaturedBadge } from '../components/FeaturedBadge';
 import { OutlineButton } from '../components/OutlineButton';
 import { SafeImage } from '../components/SafeImage';
 import {
@@ -154,12 +154,7 @@ export function BlogDetailPage({ slug, onNavigate }: BlogDetailPageProps) {
             <span className="inline-flex items-center rounded-full border border-[#5E67E6] dark:border-[#D0FF71] px-4 py-0.5 text-[14px] font-light text-[#5E67E6] dark:text-[#D0FF71]">
               {post.category}
             </span>
-            {post.featured && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#5E67E6] dark:bg-[#D0FF71] px-3.5 py-0.5 text-[12px] font-bold uppercase text-white dark:text-[#1A1A1B]">
-                <Sparkles className="w-3 h-3" aria-hidden="true" />
-                <span>MOST VIEWED</span>
-              </span>
-            )}
+            {post.featured && <FeaturedBadge />}
             <span className="text-[15px] font-light text-[#5C5C5C] dark:text-white/70">
               {post.guideLabel}
             </span>

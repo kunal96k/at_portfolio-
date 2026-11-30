@@ -10,6 +10,7 @@ import { EnquiriesPage } from './enquiries/pages/EnquiriesPage';
 import { GalleryPage } from './gallery/pages/GalleryPage';
 import { ResourcesPage } from './resources/pages/ResourcesPage';
 import { TestimonialsPage } from './testimonials/pages/TestimonialsPage';
+import { VideosPage } from './videos/pages/VideosPage';
 import {
   fetchDashboardOverviewBackend,
   type DashboardOverviewData,
@@ -34,6 +35,7 @@ import {
   type ContactEnquiryItem,
 } from '../src/services/enquiryApi';
 import { TESTIMONIALS_UPDATED_EVENT } from '../src/services/testimonialsService';
+import { VIDEO_UPDATED_EVENT } from '../src/services/videoService';
 import type {
   AdminSectionId,
   NotificationItem,
@@ -125,6 +127,7 @@ export default function AdminApp() {
   const [resourcesCount, setResourcesCount] = useState<number>(0);
   const [blogsCount, setBlogsCount] = useState<number>(0);
   const [galleryCount, setGalleryCount] = useState<number>(0);
+  const [videosCount, setVideosCount] = useState<number>(0);
   const [testimonialsCount, setTestimonialsCount] = useState<number>(0);
   const [enquiriesCount, setEnquiriesCount] = useState<number>(0);
   const [unreadEnquiriesCount, setUnreadEnquiriesCount] = useState<number>(0);
@@ -140,6 +143,7 @@ export default function AdminApp() {
       setResourcesCount(data.kpis.totalResources);
       setBlogsCount(data.kpis.totalBlogs);
       setGalleryCount(data.kpis.totalGallery);
+      setVideosCount(data.kpis.totalVideos ?? 0);
       setTestimonialsCount(data.kpis.totalTestimonials);
       setEnquiriesCount(data.kpis.totalEnquiries);
       setUnreadEnquiriesCount(data.kpis.newEnquiries);
@@ -199,6 +203,7 @@ export default function AdminApp() {
     };
     window.addEventListener(ENQUIRIES_UPDATED_EVENT, handleGlobalRefresh);
     window.addEventListener(TESTIMONIALS_UPDATED_EVENT, handleGlobalRefresh);
+    window.addEventListener(VIDEO_UPDATED_EVENT, handleGlobalRefresh);
     window.addEventListener('focus', handleVisibilityOrFocus);
     document.addEventListener('visibilitychange', handleVisibilityOrFocus);
 
@@ -233,6 +238,7 @@ export default function AdminApp() {
         TESTIMONIALS_UPDATED_EVENT,
         handleGlobalRefresh
       );
+      window.removeEventListener(VIDEO_UPDATED_EVENT, handleGlobalRefresh);
       window.removeEventListener('focus', handleVisibilityOrFocus);
       document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
       broadcastChannel?.close();
@@ -259,6 +265,10 @@ export default function AdminApp() {
 
   const handleGalleryCountChange = useCallback((total: number) => {
     setGalleryCount(total);
+  }, []);
+
+  const handleVideosCountChange = useCallback((total: number) => {
+    setVideosCount(total);
   }, []);
 
   const handleTestimonialsCountChange = useCallback((total: number) => {
@@ -409,6 +419,7 @@ export default function AdminApp() {
         resourcesCount={resourcesCount}
         blogsCount={blogsCount}
         galleryCount={galleryCount}
+        videosCount={videosCount}
         testimonialsCount={testimonialsCount}
         onSignOut={handleSignOut}
       >
@@ -454,6 +465,13 @@ export default function AdminApp() {
           <GalleryPage
             onToast={pushToast}
             onCountChange={handleGalleryCountChange}
+          />
+        )}
+
+        {activeSection === 'videos' && (
+          <VideosPage
+            onToast={pushToast}
+            onCountChange={handleVideosCountChange}
           />
         )}
 

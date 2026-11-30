@@ -24,6 +24,9 @@ const BlogsPage = lazy(() =>
 const GalleryPage = lazy(() =>
   import('./pages/GalleryPage').then((m) => ({ default: m.GalleryPage }))
 );
+const VideosPage = lazy(() =>
+  import('./pages/VideosPage').then((m) => ({ default: m.VideosPage }))
+);
 const ItServicesPage = lazy(() =>
   import('./pages/ItServicesPage').then((m) => ({ default: m.ItServicesPage }))
 );
@@ -66,6 +69,7 @@ const PAGES_WITH_CONTACT_SECTION: ReadonlySet<AppRoute['page']> = new Set([
   'resources',
   'testimonials',
   'gallery',
+  'videos',
 ]);
 
 function RouteFallback() {
@@ -262,6 +266,7 @@ export default function App({ initialRoute }: { initialRoute?: AppRoute } = {}) 
           {route.page === 'resources' && <ResourcesPage onNavigate={navigate} />}
           {route.page === 'testimonials' && <TestimonialsPage onNavigate={navigate} />}
           {route.page === 'gallery' && <GalleryPage onNavigate={navigate} />}
+          {route.page === 'videos' && <VideosPage onNavigate={navigate} />}
         </Suspense>
       )}
 

@@ -150,7 +150,16 @@ export function resolveResourceUrl(fileUrl: string): string {
 
 export async function uploadProjectFileBackend(
   file: File,
-  folder: 'resources' | 'courses' | 'batches' | 'blogs' | 'gallery' | 'media' | 'testimonials' = 'media'
+  folder:
+    | 'resources'
+    | 'courses'
+    | 'batches'
+    | 'blogs'
+    | 'gallery'
+    | 'media'
+    | 'testimonials'
+    | 'videos'
+    | 'video-thumbnails' = 'media'
 ): Promise<ProjectUploadedFileResult> {
   const formData = new FormData();
   formData.append('file', file);

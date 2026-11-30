@@ -1,4 +1,5 @@
 import type { StudentTestimonial } from '../services/testimonialsService';
+import { FeaturedBadge } from './FeaturedBadge';
 import { PublicDetailModal } from './PublicDetailModal';
 import { SafeImage } from './SafeImage';
 import { TruncatedTextWithMore } from './TruncatedTextWithMore';
@@ -24,30 +25,33 @@ export function TestimonialCard({
   return (
     <article className="flex h-full flex-col justify-between rounded-[22px] border border-black/[0.04] bg-[#F5F5F5] p-6 sm:p-7 dark:border-white/[0.06] dark:bg-[#2C2C2D]">
       <div>
-        <div className="flex items-center gap-3.5">
-          <div
-            className={`${avatarSizeClass} rounded-full overflow-hidden shrink-0 ring-2 ring-[#5E67E6]/25 dark:ring-[#D0FF71]/35 bg-[#5E67E6]/15 dark:bg-[#D0FF71]/15 flex items-center justify-center text-[#5E67E6] dark:text-[#D0FF71] font-display text-[20px] font-bold`}
-          >
-            {testimonial.avatarUrl ? (
-              <SafeImage
-                src={testimonial.avatarUrl}
-                alt={testimonial.studentName}
-                className="w-full h-full object-cover object-top"
-              />
-            ) : (
-              testimonial.studentName.slice(0, 1).toUpperCase()
-            )}
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <div
+              className={`${avatarSizeClass} rounded-full overflow-hidden shrink-0 ring-2 ring-[#5E67E6]/25 dark:ring-[#D0FF71]/35 bg-[#5E67E6]/15 dark:bg-[#D0FF71]/15 flex items-center justify-center text-[#5E67E6] dark:text-[#D0FF71] font-display text-[20px] font-bold`}
+            >
+              {testimonial.avatarUrl ? (
+                <SafeImage
+                  src={testimonial.avatarUrl}
+                  alt={testimonial.studentName}
+                  className="w-full h-full object-cover object-top"
+                />
+              ) : (
+                testimonial.studentName.slice(0, 1).toUpperCase()
+              )}
+            </div>
+            <div className="min-w-0">
+              <h4 className="text-[16px] font-semibold text-[#303030] dark:text-white line-clamp-1">
+                {testimonial.studentName}
+              </h4>
+              {companyAndRole && (
+                <p className="mt-0.5 text-[12.5px] font-medium text-[#5E67E6] dark:text-[#D0FF71] leading-snug line-clamp-1">
+                  {companyAndRole}
+                </p>
+              )}
+            </div>
           </div>
-          <div className="min-w-0">
-            <h4 className="text-[16px] font-semibold text-[#303030] dark:text-white line-clamp-1">
-              {testimonial.studentName}
-            </h4>
-            {companyAndRole && (
-              <p className="mt-0.5 text-[12.5px] font-medium text-[#5E67E6] dark:text-[#D0FF71] leading-snug line-clamp-1">
-                {companyAndRole}
-              </p>
-            )}
-          </div>
+          {testimonial.featured && <FeaturedBadge className="shrink-0" />}
         </div>
 
         <div className="mt-4">
@@ -128,11 +132,14 @@ export function TestimonialDetailModal({
             </div>
           </div>
 
-          {testimonial.courseTrack && (
-            <div className="mt-4">
-              <span className="inline-block rounded-full bg-[#5E67E6]/10 dark:bg-[#D0FF71]/15 px-3.5 py-1 text-[12px] font-semibold uppercase tracking-wider text-[#5E67E6] dark:text-[#D0FF71]">
-                {testimonial.courseTrack}
-              </span>
+          {(testimonial.courseTrack || testimonial.featured) && (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              {testimonial.courseTrack && (
+                <span className="inline-block rounded-full bg-[#5E67E6]/10 dark:bg-[#D0FF71]/15 px-3.5 py-1 text-[12px] font-semibold uppercase tracking-wider text-[#5E67E6] dark:text-[#D0FF71]">
+                  {testimonial.courseTrack}
+                </span>
+              )}
+              {testimonial.featured && <FeaturedBadge />}
             </div>
           )}
 

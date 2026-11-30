@@ -13,6 +13,7 @@ import { FaqSection } from '../components/FaqSection';
 import { FeaturedProjectsSection } from '../components/FeaturedProjectsSection';
 import { FloatingContactToggler } from '../components/FloatingContactToggler';
 import { GalleryPreviewSection } from '../components/GalleryPreviewSection';
+import { VideosCarouselSection } from '../components/VideosCarouselSection';
 import { OutlineButton } from '../components/OutlineButton';
 import { PortraitShowcaseSection } from '../components/PortraitShowcaseSection';
 import { PublicDetailModal } from '../components/PublicDetailModal';
@@ -364,6 +365,7 @@ export function HomePage({ onNavigate, onContactClick }: HomePageProps) {
         onContactClick={onContactClick}
       />
       <GalleryPreviewSection onNavigate={onNavigate} />
+      <VideosCarouselSection onNavigate={onNavigate} />
       <ContactSection />
       <FloatingContactToggler onContactClick={onContactClick} />
     </main>

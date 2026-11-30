@@ -5,6 +5,7 @@ export type AdminSectionId =
   | 'courses'
   | 'resources'
   | 'gallery'
+  | 'videos'
   | 'testimonials'
   | 'enquiries';
 

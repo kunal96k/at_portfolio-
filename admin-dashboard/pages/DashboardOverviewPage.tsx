@@ -4,6 +4,7 @@ import {
   BookOpen,
   CalendarRange,
   FileText,
+  Film,
   GraduationCap,
   Image as ImageIcon,
   Mail,
@@ -20,6 +21,7 @@ import {
 } from '../services/overviewService';
 import { ENQUIRIES_UPDATED_EVENT } from '../../src/services/enquiryApi';
 import { TESTIMONIALS_UPDATED_EVENT } from '../../src/services/testimonialsService';
+import { VIDEO_UPDATED_EVENT } from '../../src/services/videoService';
 import { formatShortDate } from '../utils/adminLogic';
 import type { AdminSectionId } from '../types/admin';
 
@@ -35,6 +37,7 @@ function asSectionId(key: string): AdminSectionId {
     key === 'courses' ||
     key === 'resources' ||
     key === 'gallery' ||
+    key === 'videos' ||
     key === 'testimonials' ||
     key === 'enquiries'
   ) {
@@ -89,10 +92,12 @@ export function DashboardOverviewPage({
     };
     window.addEventListener(ENQUIRIES_UPDATED_EVENT, refresh);
     window.addEventListener(TESTIMONIALS_UPDATED_EVENT, refresh);
+    window.addEventListener(VIDEO_UPDATED_EVENT, refresh);
     return () => {
       controller.abort();
       window.removeEventListener(ENQUIRIES_UPDATED_EVENT, refresh);
       window.removeEventListener(TESTIMONIALS_UPDATED_EVENT, refresh);
+      window.removeEventListener(VIDEO_UPDATED_EVENT, refresh);
     };
   }, [loadOverview]);
 
@@ -161,6 +166,16 @@ export function DashboardOverviewPage({
       target: 'gallery',
     },
     {
+      label: 'Videos',
+      published: kpis ? kpis.publishedVideos : null,
+      total: kpis ? kpis.totalVideos : null,
+      extra: kpis
+        ? `${kpis.featuredVideos} featured on Home`
+        : 'Syncing from DB…',
+      icon: Film,
+      target: 'videos',
+    },
+    {
       label: 'Student Testimonials',
       published: kpis ? kpis.publishedTestimonials : null,
       total: kpis ? kpis.totalTestimonials : null,
@@ -194,6 +209,10 @@ export function DashboardOverviewPage({
     DASHBOARD_RECENT_LIMIT
   );
   const recentGallery = (overview?.recentGallery ?? []).slice(
+    0,
+    DASHBOARD_RECENT_LIMIT
+  );
+  const recentVideos = (overview?.recentVideos ?? []).slice(
     0,
     DASHBOARD_RECENT_LIMIT
   );
@@ -280,7 +299,7 @@ export function DashboardOverviewPage({
 
       {/* Secondary Publishing & Social Proof Strip */}
       <section aria-label="Publishing and testimonials metrics">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
           {publishingCards.map((card) => {
             const Icon = card.icon;
             return (
@@ -691,6 +710,59 @@ export function DashboardOverviewPage({
           </ul>
         </section>
 
+        {/* Top 5 Recent Videos */}
+        <section className="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-bold text-[#0B1736]">
+                Recent Videos
+              </h2>
+              <p className="text-[11px] text-[#64748B]">
+                Top 5 recently updated videos
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('videos')}
+              className="text-xs font-semibold text-[#145BFF] hover:underline"
+            >
+              View all
+            </button>
+          </div>
+          <ul className="mt-3 divide-y divide-[#E2E8F0]">
+            {isInitialLoading ? (
+              [1, 2, 3, 4, 5].map((n) => (
+                <li
+                  key={n}
+                  className="my-2 h-10 animate-pulse rounded-lg bg-[#F8FAFC]"
+                />
+              ))
+            ) : recentVideos.length === 0 ? (
+              <li className="py-4 text-xs text-[#64748B]">
+                No videos found in database.
+              </li>
+            ) : (
+              recentVideos.map((item) => (
+                <li key={item.id} className="py-2.5 first:pt-1 last:pb-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate text-sm font-semibold text-[#0B1736]">
+                      {item.title}
+                    </p>
+                    <StatusBadge status={item.status} />
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-[#64748B]">
+                    {item.category} · {item.videoType}
+                    {item.featured ? ' · Featured' : ''}
+                    {item.timestamp
+                      ? ` · ${formatShortDate(item.timestamp)}`
+                      : ''}
+                  </p>
+                </li>
+              ))
+            )}
+          </ul>
+        </section>
+
         {/* Top 5 Recent Testimonials */}
         <section className="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
@@ -751,7 +823,7 @@ export function DashboardOverviewPage({
               Live Website Module Inventory Summary
             </h2>
             <p className="text-xs text-[#64748B]">
-              Real-time database record counts and latest update timestamps across all 7 modules.
+              Real-time database record counts and latest update timestamps across all 8 modules.
             </p>
           </div>
         </div>

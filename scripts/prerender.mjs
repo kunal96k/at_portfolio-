@@ -44,6 +44,7 @@ async function main() {
     '/blogs/from-ccna-fundamentals-to-ccnp-enterprise-routing',
     '/blogs/bridging-on-prem-servers-to-aws-cloud',
     '/gallery',
+    '/videos',
     '/contact',
     '/privacy-policy',
     '/404',

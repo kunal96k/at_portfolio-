@@ -6,13 +6,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Image as ImageIcon,
-  Loader2,
-  Search,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { ContactSection } from '../components/ContactSection';
+import { FeaturedBadge } from '../components/FeaturedBadge';
 import { OutlineButton } from '../components/OutlineButton';
+import { PublicFilterToolbar } from '../components/PublicFilterToolbar';
 import { PublicPagination } from '../components/PublicPagination';
 import { SafeImage } from '../components/SafeImage';
 import { TruncatedTextWithMore } from '../components/TruncatedTextWithMore';
@@ -106,124 +105,54 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
             </p>
           </motion.div>
 
-          {/* Dynamic Category Pills + Featured Toggle + Search + Sort Bar */}
+          {/* Shared Search, Filter & Sort Toolbar */}
           {(pageData.totalItems > 0 || hasActiveFilter) && (
-            <div className="mt-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <div
-                role="tablist"
-                aria-label="Filter gallery images"
-                className="flex flex-wrap items-center gap-2.5"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={query.category === 'All'}
-                  onClick={() => setCategory('All')}
-                  className={`rounded-full px-5 py-2.5 text-[14px] transition-colors cursor-pointer min-h-[44px] ${
-                    query.category === 'All'
-                      ? 'bg-[#5E67E6] dark:bg-[#D0FF71] text-white dark:text-[#1A1A1B] font-medium'
-                      : 'bg-[#F5F5F5] dark:bg-[#2C2C2D] text-[#303030] dark:text-white/85 font-light hover:bg-[#EAEAEA] dark:hover:bg-[#38383A]'
-                  }`}
-                >
-                  All Photos
-                </button>
-                {pageData.availableCategories.map((category) => {
-                  const selected =
-                    query.category.toLowerCase() === category.toLowerCase();
-                  return (
-                    <button
-                      key={category}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => setCategory(category)}
-                      className={`rounded-full px-5 py-2.5 text-[14px] transition-colors cursor-pointer min-h-[44px] ${
-                        selected
-                          ? 'bg-[#5E67E6] dark:bg-[#D0FF71] text-white dark:text-[#1A1A1B] font-medium'
-                          : 'bg-[#F5F5F5] dark:bg-[#2C2C2D] text-[#303030] dark:text-white/85 font-light hover:bg-[#EAEAEA] dark:hover:bg-[#38383A]'
-                      }`}
-                    >
-                      {category}
-                    </button>
-                  );
-                })}
-                <button
-                  type="button"
-                  aria-pressed={query.featuredOnly}
-                  onClick={() => setFeaturedOnly(!query.featuredOnly)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[13.5px] transition-colors cursor-pointer min-h-[44px] ${
-                    query.featuredOnly
-                      ? 'bg-[#5E67E6] dark:bg-[#D0FF71] text-white dark:text-[#1A1A1B] font-medium'
-                      : 'border border-[#303030]/15 dark:border-white/15 bg-transparent text-[#303030] dark:text-white/85 hover:bg-[#F5F5F5] dark:hover:bg-[#2C2C2D]'
-                  }`}
-                >
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Featured</span>
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                <div className="relative min-w-0 sm:w-[250px]">
-                  <Search
-                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#5C5C5C] dark:text-white/60"
-                    aria-hidden="true"
-                  />
-                  <input
-                    type="text"
-                    maxLength={120}
-                    value={query.search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        flushSearch(query.search);
-                      }
-                    }}
-                    placeholder="Search labs, photos, tags..."
-                    aria-label="Search gallery photos"
-                    className="h-[44px] w-full rounded-full border border-[#303030]/15 dark:border-white/15 bg-[#F5F5F5] dark:bg-[#2C2C2D] py-2 pr-10 pl-10 text-[13.5px] text-[#303030] dark:text-white placeholder:text-[#64748B] focus:border-[#5E67E6] dark:focus:border-[#D0FF71] focus:outline-none"
-                  />
-                  <div className="absolute top-1/2 right-2.5 flex -translate-y-1/2 items-center gap-1">
-                    {(loading || isDebouncing) && (
-                      <Loader2
-                        className="h-3.5 w-3.5 animate-spin text-[#5E67E6] dark:text-[#D0FF71]"
-                        aria-hidden="true"
-                      />
-                    )}
-                    {query.search && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSearch('');
-                          flushSearch('');
-                        }}
-                        aria-label="Clear gallery search"
-                        className="flex h-6 w-6 items-center justify-center rounded-full text-[#5C5C5C] hover:bg-black/5 dark:text-white/70"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <select
-                  aria-label="Sort gallery photos"
-                  value={`${query.sortBy}:${query.sortDir}`}
-                  onChange={(e) => {
-                    const [sortBy, sortDir] = e.target.value.split(':') as [
-                      'displayOrder' | 'createdAt' | 'takenAt',
-                      'asc' | 'desc',
-                    ];
-                    setSort(sortBy, sortDir);
-                  }}
-                  className="h-[44px] rounded-full border border-[#303030]/15 dark:border-white/15 bg-[#F5F5F5] dark:bg-[#2C2C2D] px-4 text-[13.5px] text-[#303030] dark:text-white focus:border-[#5E67E6] dark:focus:border-[#D0FF71] focus:outline-none"
-                >
-                  <option value="displayOrder:asc">Featured &amp; Order</option>
-                  <option value="takenAt:desc">Newest Photo Date</option>
-                  <option value="createdAt:desc">Recently Added</option>
-                </select>
-              </div>
-            </div>
+            <PublicFilterToolbar
+              className="mt-10"
+              tabsAriaLabel="Filter gallery images"
+              tabs={[
+                { value: 'All', label: 'All' },
+                ...pageData.availableCategories.map((category) => ({
+                  value: category,
+                  label: category,
+                })),
+              ]}
+              activeTab={query.category}
+              onTabChange={setCategory}
+              featuredToggle={{
+                active: query.featuredOnly,
+                onToggle: () => setFeaturedOnly(!query.featuredOnly),
+              }}
+              searchValue={query.search}
+              searchPlaceholder="Search photos, topics, tags..."
+              searchAriaLabel="Search gallery photos"
+              clearSearchAriaLabel="Clear gallery search"
+              onSearchChange={setSearch}
+              onSearchSubmit={() => flushSearch(query.search)}
+              onClearSearch={() => {
+                setSearch('');
+                flushSearch('');
+              }}
+              isSearching={loading || isDebouncing}
+              sort={{
+                ariaLabel: 'Sort gallery photos',
+                value: `${query.sortBy}:${query.sortDir}`,
+                options: [
+                  { value: 'displayOrder:asc', label: 'Featured & Order' },
+                  { value: 'takenAt:desc', label: 'Newest Photo Date' },
+                  { value: 'createdAt:desc', label: 'Recently Added' },
+                ],
+                onChange: (value) => {
+                  const [sortBy, sortDir] = value.split(':') as [
+                    'displayOrder' | 'createdAt' | 'takenAt',
+                    'asc' | 'desc',
+                  ];
+                  setSort(sortBy, sortDir);
+                },
+              }}
+              showReset={hasActiveFilter}
+              onReset={resetFilters}
+            />
           )}
 
           {/* Loading Skeleton or Clean Empty State UI */}
@@ -305,6 +234,9 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                       alt={item.altText || item.title}
                       className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                     />
+                    {item.featured && (
+                      <FeaturedBadge className="pointer-events-none absolute top-3 right-3" />
+                    )}
                   </div>
                   <div className="flex flex-1 flex-col p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -441,6 +373,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                       <span className="text-[12px] font-medium uppercase tracking-wider text-[#5E67E6] dark:text-[#D0FF71]">
                         {selectedPhoto.category}
                       </span>
+                      {selectedPhoto.featured && <FeaturedBadge />}
                       {selectedPhoto.takenAt && (
                         <span className="text-[12px] text-[#5C5C5C] dark:text-white/65 tabular-nums">
                           · {selectedPhoto.takenAt}

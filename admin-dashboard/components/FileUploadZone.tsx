@@ -37,7 +37,15 @@ interface ImageUploadZoneProps {
   helperText?: string;
   valueUrl: string;
   fileName?: string;
-  uploadFolder?: 'courses' | 'batches' | 'blogs' | 'gallery' | 'media' | 'testimonials';
+  maxBytes?: number;
+  uploadFolder?:
+  | 'courses'
+  | 'batches'
+  | 'blogs'
+  | 'gallery'
+  | 'media'
+  | 'testimonials'
+  | 'video-thumbnails';
   onChange: (url: string, fileName: string) => void;
   onRemove?: () => void;
 }
@@ -47,6 +55,7 @@ export function ImageUploadZone({
   helperText = 'JPG, PNG, or WebP · Max 5 MB · Recommended 16:9 (1200×675px)',
   valueUrl,
   fileName,
+  maxBytes = MAX_UPLOAD_BYTES,
   uploadFolder = 'media',
   onChange,
   onRemove,
@@ -56,6 +65,7 @@ export function ImageUploadZone({
   const [progress, setProgress] = useState<number | null>(null);
   const [imgError, setImgError] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const maxMbLabel = Math.max(1, Math.round(maxBytes / (1024 * 1024)));
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
@@ -63,9 +73,9 @@ export function ImageUploadZone({
       setUploadError('Selected image file is empty (0 bytes).');
       return;
     }
-    const check = validateUploadFile(file, ALLOWED_IMAGE_EXTS, MAX_UPLOAD_BYTES);
+    const check = validateUploadFile(file, ALLOWED_IMAGE_EXTS, maxBytes);
     if (!check.valid) {
-      setUploadError(check.error ?? 'File exceeds 5 MB limit.');
+      setUploadError(check.error ?? `File exceeds ${maxMbLabel} MB limit.`);
       return;
     }
     setUploadError(null);
@@ -96,7 +106,7 @@ export function ImageUploadZone({
           {label}
         </label>
         <span className="text-[11px] font-semibold text-[#145BFF]">
-          Max 5 MB
+          Max {maxMbLabel} MB
         </span>
       </div>
 

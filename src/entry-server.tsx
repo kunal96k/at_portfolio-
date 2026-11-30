@@ -8,6 +8,7 @@ import { TestimonialsPage } from './pages/TestimonialsPage';
 import { BlogsPage } from './pages/BlogsPage';
 import { BlogDetailPage } from './pages/BlogDetailPage';
 import { GalleryPage } from './pages/GalleryPage';
+import { VideosPage } from './pages/VideosPage';
 import { ContactPage } from './pages/ContactPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -48,6 +49,7 @@ function ServerApp({ route }: { route: AppRoute }) {
       {route.page === 'resources' && <ResourcesPage onNavigate={noop} />}
       {route.page === 'testimonials' && <TestimonialsPage onNavigate={noop} />}
       {route.page === 'gallery' && <GalleryPage onNavigate={noop} />}
+      {route.page === 'videos' && <VideosPage onNavigate={noop} />}
       {route.page === 'blogs' && <BlogsPage onNavigate={noop} />}
       {route.page === 'blog-detail' && <BlogDetailPage slug={route.slug} onNavigate={noop} />}
       {route.page === 'projects' && <ProjectsPage onNavigate={noop} />}
