@@ -10,19 +10,31 @@ declare global {
   }
 }
 
-/**
- * Dynamically initialize Google Analytics 4 if VITE_GA_ID is configured in the environment.
- */
-export function initAnalytics(): void {
-  if (typeof window === 'undefined') return;
+function isAdminRoute(path?: string): boolean {
+  if (typeof window === 'undefined') return true;
+  const currentPath = path ?? window.location.pathname;
+  return currentPath.startsWith('/admin-dashboard');
+}
 
-  const gaId = (
+function getGaId(): string | undefined {
+  const raw =
     typeof import.meta !== 'undefined' && import.meta.env
       ? (import.meta.env.VITE_GA_ID as string | undefined)
-      : undefined
-  )?.trim();
+      : undefined;
+  const trimmed = raw?.trim();
+  if (!trimmed || trimmed === 'G-XXXXXXXXXX') return undefined;
+  return trimmed;
+}
 
-  if (!gaId || gaId === 'G-XXXXXXXXXX') return;
+/**
+ * Dynamically initialize Google Analytics 4 if VITE_GA_ID is configured in the environment.
+ * Disabled on admin-dashboard routes so Google tags remain restricted to public pages.
+ */
+export function initAnalytics(): void {
+  if (typeof window === 'undefined' || isAdminRoute()) return;
+
+  const gaId = getGaId();
+  if (!gaId) return;
 
   if (document.querySelector(`script[src*="googletagmanager.com/gtag/js?id=${gaId}"]`)) {
     return;
@@ -34,37 +46,44 @@ export function initAnalytics(): void {
   document.head.appendChild(script);
 
   window.dataLayer = window.dataLayer || [];
-  window.gtag = function () {
-    window.dataLayer?.push(arguments);
-  };
-  window.gtag('js', new Date());
+  if (typeof window.gtag !== 'function') {
+    window.gtag = function () {
+      window.dataLayer?.push(arguments);
+    };
+    window.gtag('js', new Date());
+  }
   window.gtag('config', gaId, {
     send_page_view: false, // Handled manually per route navigation
   });
 }
 
 /**
- * Track route page views in GA4.
+ * Track route page views in GA4 / Google Tag Manager (public pages only).
  */
 export function trackPageView(path: string, title?: string): void {
-  if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
+  if (typeof window === 'undefined' || isAdminRoute(path)) return;
+  if (typeof window.gtag !== 'function') return;
 
-  const gaId = (
-    typeof import.meta !== 'undefined' && import.meta.env
-      ? (import.meta.env.VITE_GA_ID as string | undefined)
-      : undefined
-  )?.trim();
+  const pageTitle = title || (typeof document !== 'undefined' ? document.title : '');
+  const gaId = getGaId();
 
-  if (!gaId || gaId === 'G-XXXXXXXXXX') return;
+  if (gaId) {
+    window.gtag('config', gaId, {
+      page_path: path,
+      page_title: pageTitle,
+    });
+    return;
+  }
 
-  window.gtag('config', gaId, {
+  window.gtag('event', 'page_view', {
     page_path: path,
-    page_title: title || (typeof document !== 'undefined' ? document.title : ''),
+    page_title: pageTitle,
   });
 }
 
 export function trackEvent(eventName: string, params: Record<string, unknown> = {}): void {
-  if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+  if (typeof window === 'undefined' || isAdminRoute()) return;
+  if (typeof window.gtag === 'function') {
     window.gtag('event', eventName, params);
   }
 }

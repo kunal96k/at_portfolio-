@@ -110,3 +110,22 @@ test('responsive Nginx error and maintenance pages exist, exclude indexing, and 
     assert.equal(html.includes('fonts.googleapis.com'), false);
   }
 });
+
+test('Google Tag Manager snippet is injected on public entrypoint and excluded from admin entrypoint', () => {
+  const publicHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
+  const adminHtml = fs.readFileSync(
+    path.resolve(process.cwd(), 'admin-dashboard/index.html'),
+    'utf8'
+  );
+
+  assert.ok(
+    publicHtml.includes('https://www.googletagmanager.com/gtm.js?id=GTM-WFGG6GTN'),
+    'Public index.html must include GTM-WFGG6GTN script'
+  );
+  assert.ok(publicHtml.includes('window.dataLayer = window.dataLayer || [];'));
+  assert.ok(publicHtml.includes("gtag('js', new Date());"));
+
+  assert.equal(adminHtml.includes('GTM-WFGG6GTN'), false);
+  assert.equal(adminHtml.includes('googletagmanager.com'), false);
+  assert.equal(adminHtml.includes('gtag('), false);
+});
