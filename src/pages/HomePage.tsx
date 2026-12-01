@@ -10,7 +10,8 @@ import { BatchEmptyStateModal } from '../components/BatchEmptyStateModal';
 import { BlogsPreviewSection } from '../components/BlogsPreviewSection';
 import { ContactSection } from '../components/ContactSection';
 import { FaqSection } from '../components/FaqSection';
-import { FeaturedProjectsSection } from '../components/FeaturedProjectsSection';
+// Temporarily hidden HANDS-ON LAB TRACKS section on home page
+// import { FeaturedProjectsSection } from '../components/FeaturedProjectsSection';
 import { FloatingContactToggler } from '../components/FloatingContactToggler';
 import { GalleryPreviewSection } from '../components/GalleryPreviewSection';
 import { VideosCarouselSection } from '../components/VideosCarouselSection';
@@ -353,11 +354,13 @@ export function HomePage({ onNavigate, onContactClick }: HomePageProps) {
         </div>
       </section>
 
+      {/* Temporarily hidden HANDS-ON LAB TRACKS section on home page
       <FeaturedProjectsSection
         onNavigate={onNavigate}
         showBrowseButton
         maxItems={3}
       />
+      */}
       <TestimonialsSection onNavigate={onNavigate} showTestimonialsLink />
       <FaqSection />
       <BlogsPreviewSection
