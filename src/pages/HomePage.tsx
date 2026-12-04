@@ -361,7 +361,11 @@ export function HomePage({ onNavigate, onContactClick }: HomePageProps) {
         maxItems={3}
       />
       */}
-      <TestimonialsSection onNavigate={onNavigate} showTestimonialsLink />
+      <TestimonialsSection
+        onNavigate={onNavigate}
+        showTestimonialsLink
+        showFeaturedBadge={false}
+      />
       <FaqSection />
       <BlogsPreviewSection
         onNavigate={onNavigate}

@@ -11,13 +11,19 @@ export interface VideoCardProps {
   video: VideoItem;
   onSelect: (video: VideoItem) => void;
   className?: string;
+  showFeaturedBadge?: boolean;
 }
 
 /**
  * Uniform-height video card displaying only thumbnail and metadata (no heavy iframe)
  * until the user opens the interactive playback modal.
  */
-export function VideoCard({ video, onSelect, className = '' }: VideoCardProps) {
+export function VideoCard({
+  video,
+  onSelect,
+  className = '',
+  showFeaturedBadge = true,
+}: VideoCardProps) {
   const canDownload = Boolean(getPublicVideoDownloadUrl(video));
 
   return (
@@ -52,7 +58,7 @@ export function VideoCard({ video, onSelect, className = '' }: VideoCardProps) {
             aria-hidden="true"
           />
 
-          {video.featured && (
+          {showFeaturedBadge && video.featured && (
             <FeaturedBadge className="pointer-events-none absolute top-3 right-3" />
           )}
 

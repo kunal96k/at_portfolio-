@@ -8,6 +8,7 @@ interface TestimonialCardProps {
   testimonial: StudentTestimonial;
   onOpenModal: (item: StudentTestimonial) => void;
   avatarSizeClass?: string;
+  showFeaturedBadge?: boolean;
 }
 
 /**
@@ -17,6 +18,7 @@ export function TestimonialCard({
   testimonial,
   onOpenModal,
   avatarSizeClass = 'w-14 h-14',
+  showFeaturedBadge = true,
 }: TestimonialCardProps) {
   const companyAndRole = [testimonial.company, testimonial.role]
     .filter(Boolean)
@@ -51,7 +53,7 @@ export function TestimonialCard({
               )}
             </div>
           </div>
-          {testimonial.featured && <FeaturedBadge className="shrink-0" />}
+          {showFeaturedBadge && testimonial.featured && <FeaturedBadge className="shrink-0" />}
         </div>
 
         <div className="mt-4">
@@ -82,6 +84,7 @@ export function TestimonialCard({
 interface TestimonialDetailModalProps {
   testimonial: StudentTestimonial | null;
   onClose: () => void;
+  showFeaturedBadge?: boolean;
 }
 
 /**
@@ -90,6 +93,7 @@ interface TestimonialDetailModalProps {
 export function TestimonialDetailModal({
   testimonial,
   onClose,
+  showFeaturedBadge = true,
 }: TestimonialDetailModalProps) {
   const companyAndRole = testimonial
     ? [testimonial.company, testimonial.role].filter(Boolean).join(' | ')
@@ -132,14 +136,14 @@ export function TestimonialDetailModal({
             </div>
           </div>
 
-          {(testimonial.courseTrack || testimonial.featured) && (
+          {(testimonial.courseTrack || (showFeaturedBadge && testimonial.featured)) && (
             <div className="mt-4 flex flex-wrap items-center gap-2">
               {testimonial.courseTrack && (
                 <span className="inline-block rounded-full bg-[#5E67E6]/10 dark:bg-[#D0FF71]/15 px-3.5 py-1 text-[12px] font-semibold uppercase tracking-wider text-[#5E67E6] dark:text-[#D0FF71]">
                   {testimonial.courseTrack}
                 </span>
               )}
-              {testimonial.featured && <FeaturedBadge />}
+              {showFeaturedBadge && testimonial.featured && <FeaturedBadge />}
             </div>
           )}
 

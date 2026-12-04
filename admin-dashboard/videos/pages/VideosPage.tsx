@@ -10,7 +10,10 @@ import { useState } from 'react';
 import { formatDurationSecs } from '../../../src/services/videoService';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import type { ToastItem } from '../../types/admin';
-import { VIDEO_FIELD_LIMITS } from '../../utils/adminLogic';
+import {
+  isPersistedAdminRecordId,
+  VIDEO_FIELD_LIMITS,
+} from '../../utils/adminLogic';
 import { VideoFiltersBar } from '../components/VideoFiltersBar';
 import { VideoPreviewModal } from '../components/VideoPreviewModal';
 import { VideoTableAndCards } from '../components/VideoTableAndCards';
@@ -89,7 +92,7 @@ export function VideosPage({ onToast, onCountChange }: VideosPageProps) {
 
   const handleSubmitForm = async (values: VideoFormPayload) => {
     try {
-      if (editingItem) {
+      if (editingItem && isPersistedAdminRecordId(editingItem.id)) {
         const updated = await updateItem(editingItem.id, values);
         onToast({
           tone: 'success',
@@ -144,6 +147,7 @@ export function VideosPage({ onToast, onCountChange }: VideosPageProps) {
   };
 
   const handleToggleStatus = async (item: VideoItem) => {
+    if (!isPersistedAdminRecordId(item.id)) return;
     try {
       const updated = await toggleStatus(item);
       if (previewItem?.id === updated.id) {
@@ -167,6 +171,7 @@ export function VideosPage({ onToast, onCountChange }: VideosPageProps) {
   };
 
   const handleToggleFeatured = async (item: VideoItem) => {
+    if (!isPersistedAdminRecordId(item.id)) return;
     try {
       const updated = await toggleFeatured(item);
       if (previewItem?.id === updated.id) {
@@ -189,6 +194,7 @@ export function VideosPage({ onToast, onCountChange }: VideosPageProps) {
   };
 
   const handleToggleDownloadAccess = async (item: VideoItem) => {
+    if (!isPersistedAdminRecordId(item.id)) return;
     try {
       const updated = await toggleDownloadAccess(item);
       if (previewItem?.id === updated.id) {
@@ -410,6 +416,10 @@ export function VideosPage({ onToast, onCountChange }: VideosPageProps) {
         item={previewItem}
         onClose={() => setPreviewItem(null)}
         onEdit={(item) => {
+          if (!isPersistedAdminRecordId(item.id)) {
+            setPreviewItem(null);
+            return;
+          }
           setEditingItem(item);
           setFormOpen(true);
         }}

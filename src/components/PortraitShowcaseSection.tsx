@@ -157,15 +157,15 @@ function TabletDesktopPortraitStage({
           >
             <div className="flex flex-col items-start max-w-[240px] lg:max-w-[360px]">
               <p className="font-display text-[17px] lg:text-[22px] xl:text-[26px] font-normal leading-[1.3] uppercase text-[#5E67E6] dark:text-[#D0FF71] mb-1">
-                {PROFILE.roleTitle}
+                <span className="block">IT Trainer, Entrepreneur</span>
+                <span className="block whitespace-nowrap">&amp; Business Director</span>
               </p>
               <h1 className="font-display text-[66px] lg:text-[104px] xl:text-[120px] font-bold leading-[1.02] tracking-[-0.03em] uppercase text-[#303030] dark:text-white">
-                <span className="sr-only">Arvind Thevar — IT Infrastructure Trainer &amp; Systems Engineer</span>
+                <span className="sr-only">Arvind Thevar — IT Trainer, Entrepreneur &amp; Business Director</span>
                 <span aria-hidden="true">{PROFILE.heroLeft}</span>
               </h1>
               <p className="mt-3 lg:mt-4 text-[13px] lg:text-[15px] font-light leading-[1.55] lg:leading-[1.6] text-[#5C5C5C] dark:text-white/75">
-                15+ years of real-world enterprise IT infrastructure experience—now in the
-                training room.
+                {PROFILE.heroExperienceSummary}
               </p>
               {/* Topside Social Media Links */}
               <div className="mt-4 lg:mt-5 flex items-center gap-2.5" aria-label="Social media links">
@@ -199,12 +199,12 @@ function TabletDesktopPortraitStage({
               <div className="font-display text-[66px] lg:text-[104px] xl:text-[120px] font-bold leading-[1.02] tracking-[-0.03em] uppercase text-[#303030] dark:text-white" aria-hidden="true">
                 {PROFILE.heroRight}
               </div>
-              <p className="mt-3 lg:mt-4 text-right text-[15px] lg:text-[18px] font-medium leading-[1.45] text-[#303030] dark:text-white">
-                {PROFILE.heroTagline}
+              <p className="mt-3 lg:mt-4 text-right font-display text-[17px] lg:text-[20px] xl:text-[23px] font-normal leading-[1.3] uppercase text-[#5E67E6] dark:text-[#D0FF71]">
+                <span className="block">{PROFILE.heroTaglineLine1}</span>
+                <span className="block whitespace-nowrap">{PROFILE.heroTaglineLine2}</span>
               </p>
               <p className="mt-2 text-right text-[13px] lg:text-[15px] font-light leading-[1.55] lg:leading-[1.6] text-[#5C5C5C] dark:text-white/75">
-                Practical, lab-driven training in Linux, Cisco networking, Windows Server,
-                virtualization and cloud.
+                {PROFILE.heroSubtitle}
               </p>
               <div className="mt-5 lg:mt-6 flex flex-wrap justify-end gap-2 lg:gap-2.5">
                 <button
@@ -480,9 +480,10 @@ function MobilePortraitStage({ onNavigate, onContactClick }: PortraitShowcaseSec
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="font-display text-[19px] sm:text-[23px] font-normal uppercase tracking-normal text-[#5E67E6] dark:text-[#D0FF71]"
+          className="font-display text-[19px] sm:text-[23px] font-normal leading-[1.3] uppercase tracking-normal text-[#5E67E6] dark:text-[#D0FF71]"
         >
-          {PROFILE.heroEyebrow}
+          <span className="block">IT Trainer, Entrepreneur</span>
+          <span className="block">&amp; Business Director · 15+ Years</span>
         </motion.p>
 
         <motion.h1
@@ -491,7 +492,7 @@ function MobilePortraitStage({ onNavigate, onContactClick }: PortraitShowcaseSec
           transition={{ duration: 0.55, delay: 0.05 }}
           className="mt-1 font-display text-[68px] sm:text-[88px] font-bold leading-[1.02] tracking-[-0.03em] uppercase text-[#303030] dark:text-white"
         >
-          <span className="sr-only">Arvind Thevar — IT Infrastructure Trainer &amp; Systems Engineer</span>
+          <span className="sr-only">Arvind Thevar — IT Trainer, Entrepreneur &amp; Business Director</span>
           <span aria-hidden="true">{PROFILE.heroLeft}</span>
         </motion.h1>
 
@@ -538,9 +539,10 @@ function MobilePortraitStage({ onNavigate, onContactClick }: PortraitShowcaseSec
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.2 }}
-          className="mt-3 max-w-[340px] text-[17px] sm:text-[19px] font-medium leading-[1.45] text-[#303030] dark:text-white"
+          className="mt-3 max-w-[340px] font-display text-[19px] sm:text-[22px] font-normal leading-[1.3] uppercase text-[#5E67E6] dark:text-[#D0FF71]"
         >
-          {PROFILE.heroTagline}
+          <span className="block">{PROFILE.heroTaglineLine1}</span>
+          <span className="block">{PROFILE.heroTaglineLine2}</span>
         </motion.p>
 
         <motion.p

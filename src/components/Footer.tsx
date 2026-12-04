@@ -213,7 +213,7 @@ export function Footer({ onNavigate, onContactClick }: FooterProps) {
           <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 text-white/95 dark:text-[#1A1A1B]/95">
             <p>© Copyright 2026 {PROFILE.name}. All Rights Reserved.</p>
             <span className="hidden sm:inline opacity-60" aria-hidden="true">·</span>
-            <p>IT Trainer &amp; IT Infrastructure Professional</p>
+            <p>{PROFILE.roleTitle}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">

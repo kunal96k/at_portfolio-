@@ -9,7 +9,7 @@ import {
 import { useState } from 'react';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import type { ToastItem } from '../../types/admin';
-import { slugifyText } from '../../utils/adminLogic';
+import { isPersistedAdminRecordId, slugifyText } from '../../utils/adminLogic';
 import { BlogFilesModal } from '../components/BlogFilesModal';
 import { BlogFiltersBar } from '../components/BlogFiltersBar';
 import { BlogPreviewModal } from '../components/BlogPreviewModal';
@@ -88,7 +88,7 @@ export function BlogsPage({
 
   const handleSubmitForm = async (values: BlogFormPayload) => {
     try {
-      if (editingBlog) {
+      if (editingBlog && isPersistedAdminRecordId(editingBlog.id)) {
         const updated = await updateBlog(editingBlog.id, values);
         onToast({
           tone: 'success',
@@ -154,6 +154,7 @@ export function BlogsPage({
   };
 
   const handleToggleStatus = async (blog: BlogArticle) => {
+    if (!isPersistedAdminRecordId(blog.id)) return;
     try {
       const updated = await toggleStatus(blog);
       if (previewBlog?.id === updated.id) {
@@ -177,6 +178,7 @@ export function BlogsPage({
   };
 
   const handleToggleFeatured = async (blog: BlogArticle) => {
+    if (!isPersistedAdminRecordId(blog.id)) return;
     try {
       const updated = await toggleFeatured(blog);
       if (previewBlog?.id === updated.id) {
@@ -403,6 +405,10 @@ export function BlogsPage({
         blog={previewBlog}
         onClose={() => setPreviewBlog(null)}
         onEdit={(blog) => {
+          if (!isPersistedAdminRecordId(blog.id)) {
+            setPreviewBlog(null);
+            return;
+          }
           setEditingBlog(blog);
           setFormOpen(true);
         }}

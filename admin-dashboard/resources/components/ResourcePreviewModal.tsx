@@ -2,7 +2,6 @@ import {
   BookOpen,
   Calendar,
   Download,
-  Edit3,
   Eye,
   FileText,
   Hash,
@@ -11,8 +10,15 @@ import {
   Unlock,
 } from 'lucide-react';
 import { MobileModalShell } from '../../components/MobileModalShell';
+import {
+  PreviewModalFooter,
+  UnsavedDraftBadge,
+} from '../../components/PreviewModalFooter';
 import { StatusBadge } from '../../components/StatusBadge';
-import { formatShortDate } from '../../utils/adminLogic';
+import {
+  formatShortDate,
+  isPersistedAdminRecordId,
+} from '../../utils/adminLogic';
 import type { StudyResourceNote } from '../types/resource';
 
 interface ResourcePreviewModalProps {
@@ -37,6 +43,7 @@ export function ResourcePreviewModal({
   onDownload,
 }: ResourcePreviewModalProps) {
   if (!resource) return null;
+  const isPersistedRecord = isPersistedAdminRecordId(resource.id);
 
   const hasAttachedFile = Boolean(
     resource.hasFile ||
@@ -55,6 +62,7 @@ export function ResourcePreviewModal({
       headerBadge={
         <>
           <StatusBadge status={resource.status} />
+          <UnsavedDraftBadge isPersisted={isPersistedRecord} />
           <span className="rounded-md bg-[#EFF6FF] px-2 py-0.5 text-[11px] font-semibold text-[#145BFF]">
             {resource.sectionType}
           </span>
@@ -80,61 +88,46 @@ export function ResourcePreviewModal({
         </>
       }
       footer={
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onToggleStatus(resource)}
-              className="h-[40px] flex-1 rounded-lg border border-[#CBD5E1] bg-white px-4 text-[13px] font-semibold text-[#0F172A] shadow-xs transition-colors hover:bg-[#F8FAFC] sm:flex-none whitespace-nowrap"
-            >
-              {resource.status === 'Published'
-                ? 'Move to Draft'
-                : 'Publish to Notes Page'}
-            </button>
-            <button
-              type="button"
-              onClick={() => onToggleDownloadAccess(resource)}
-              className={`inline-flex h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg border px-4 text-[13px] font-semibold shadow-xs transition-colors sm:flex-none whitespace-nowrap ${
-                resource.downloadEnabled
-                  ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
-                  : 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-              }`}
-            >
-              {resource.downloadEnabled ? (
-                <>
-                  <Lock className="h-3.5 w-3.5" />
-                  <span>Disable Download (Preview Only)</span>
-                </>
-              ) : (
-                <>
-                  <Unlock className="h-3.5 w-3.5" />
-                  <span>Enable Public Download</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-            <button
-              type="button"
-              onClick={onClose}
-              className="h-[40px] w-full min-w-0 rounded-lg border border-[#CBD5E1] bg-white px-4 text-[13px] font-semibold text-[#475569] shadow-xs transition-colors hover:bg-[#F8FAFC] sm:w-auto"
-            >
-              Close
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onEdit(resource);
-              }}
-              className="inline-flex h-[40px] w-full min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[#145BFF] px-5 text-[13px] font-semibold text-white shadow-xs transition-colors hover:bg-[#0F4AD6] sm:w-auto whitespace-nowrap"
-            >
-              <Edit3 className="h-4 w-4 shrink-0" />
-              <span>Edit Note</span>
-            </button>
-          </div>
-        </div>
+        <PreviewModalFooter
+          isPersisted={isPersistedRecord}
+          editLabel="Edit Note"
+          onClose={onClose}
+          onEdit={() => onEdit(resource)}
+          persistedActions={
+            <>
+              <button
+                type="button"
+                onClick={() => onToggleStatus(resource)}
+                className="h-[40px] flex-1 rounded-lg border border-[#CBD5E1] bg-white px-4 text-[13px] font-semibold text-[#0F172A] shadow-xs transition-colors hover:bg-[#F8FAFC] sm:flex-none whitespace-nowrap"
+              >
+                {resource.status === 'Published'
+                  ? 'Move to Draft'
+                  : 'Publish to Notes Page'}
+              </button>
+              <button
+                type="button"
+                onClick={() => onToggleDownloadAccess(resource)}
+                className={`inline-flex h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg border px-4 text-[13px] font-semibold shadow-xs transition-colors sm:flex-none whitespace-nowrap ${
+                  resource.downloadEnabled
+                    ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                    : 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                }`}
+              >
+                {resource.downloadEnabled ? (
+                  <>
+                    <Lock className="h-3.5 w-3.5" />
+                    <span>Disable Download (Preview Only)</span>
+                  </>
+                ) : (
+                  <>
+                    <Unlock className="h-3.5 w-3.5" />
+                    <span>Enable Public Download</span>
+                  </>
+                )}
+              </button>
+            </>
+          }
+        />
       }
     >
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -251,38 +244,44 @@ export function ResourcePreviewModal({
                   </p>
                 </div>
               </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => onInspectProtectedPreview(resource)}
-                  className="inline-flex h-[36px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#0B1736] hover:bg-[#F1F5F9]"
-                >
-                  <Eye className="h-3.5 w-3.5 text-[#145BFF]" />
-                  <span>Open Document Preview</span>
-                </button>
-                {onManageFile && (
+              {isPersistedRecord ? (
+                <div className="mt-3 flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => {
-                      onClose();
-                      onManageFile(resource);
-                    }}
+                    onClick={() => onInspectProtectedPreview(resource)}
                     className="inline-flex h-[36px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#0B1736] hover:bg-[#F1F5F9]"
                   >
-                    <span>{hasAttachedFile ? 'Manage / Replace File' : 'Upload File'}</span>
+                    <Eye className="h-3.5 w-3.5 text-[#145BFF]" />
+                    <span>Open Document Preview</span>
                   </button>
-                )}
-                {hasAttachedFile && (
-                  <button
-                    type="button"
-                    onClick={() => onDownload(resource)}
-                    className="inline-flex h-[36px] items-center gap-1.5 rounded-lg bg-[#145BFF] px-3 text-xs font-semibold text-white hover:bg-[#0F4AD6]"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    <span>Download File</span>
-                  </button>
-                )}
-              </div>
+                  {onManageFile && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onManageFile(resource);
+                      }}
+                      className="inline-flex h-[36px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#0B1736] hover:bg-[#F1F5F9]"
+                    >
+                      <span>{hasAttachedFile ? 'Manage / Replace File' : 'Upload File'}</span>
+                    </button>
+                  )}
+                  {hasAttachedFile && (
+                    <button
+                      type="button"
+                      onClick={() => onDownload(resource)}
+                      className="inline-flex h-[36px] items-center gap-1.5 rounded-lg bg-[#145BFF] px-3 text-xs font-semibold text-white hover:bg-[#0F4AD6]"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>Download File</span>
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <p className="mt-3 text-[11px] font-medium text-[#64748B]">
+                  Save the study note from the form to enable document preview and download actions.
+                </p>
+              )}
               {hasAttachedFile && !resource.downloadEnabled && (
                 <p className="mt-2.5 flex items-center gap-1.5 text-[11px] font-medium text-amber-700">
                   <Lock className="h-3.5 w-3.5 shrink-0" />

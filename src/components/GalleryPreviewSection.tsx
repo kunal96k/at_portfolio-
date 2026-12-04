@@ -8,7 +8,6 @@ import {
   type GalleryItem,
 } from '../services/galleryService';
 import { useResponsiveReveal } from '../hooks/useResponsiveReveal';
-import { FeaturedBadge } from './FeaturedBadge';
 import { OutlineButton } from './OutlineButton';
 import { PublicDetailModal } from './PublicDetailModal';
 import { SafeImage } from './SafeImage';
@@ -150,9 +149,6 @@ export function GalleryPreviewSection({ onNavigate }: GalleryPreviewSectionProps
                       alt={item.altText || item.title}
                       className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                     />
-                    {item.featured && (
-                      <FeaturedBadge className="pointer-events-none absolute top-3 right-3" />
-                    )}
                   </div>
                 </a>
                 <div className="flex flex-1 flex-col p-5">
@@ -219,7 +215,6 @@ export function GalleryPreviewSection({ onNavigate }: GalleryPreviewSectionProps
                     <span className="text-[12px] font-semibold uppercase tracking-wider text-[#5E67E6] dark:text-[#D0FF71]">
                       {selectedPhoto.category}
                     </span>
-                    {selectedPhoto.featured && <FeaturedBadge />}
                     {selectedPhoto.takenAt && (
                       <span className="text-[12px] text-[#5C5C5C] dark:text-white/65 tabular-nums">
                         · {selectedPhoto.takenAt}

@@ -28,6 +28,17 @@ import type {
 } from '../videos/types/video';
 import { containsDangerousMarkup, sanitizeSafeHref } from '../../src/utils/scrollMath';
 
+/**
+ * Returns true when an admin record has already been persisted in the backend database
+ * (as opposed to transient unsaved `'preview-draft'` / `'draft-preview'` preview IDs).
+ */
+export function isPersistedAdminRecordId(id?: string | null): boolean {
+  const trimmed = String(id ?? '').trim();
+  if (!trimmed) return false;
+  if (trimmed === 'preview-draft' || trimmed === 'draft-preview') return false;
+  return /^\d+$/.test(trimmed);
+}
+
 export function countWords(input: string): number {
   const trimmed = input.trim();
   if (!trimmed) return 0;

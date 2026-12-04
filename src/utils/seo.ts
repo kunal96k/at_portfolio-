@@ -121,16 +121,16 @@ export function buildRouteSeo(
     case 'about': {
       const pathname = '/about';
       return {
-        title: 'About Arvind Thevar | IT Infrastructure & Cloud Trainer',
+        title: 'About Arvind Thevar | IT Trainer, Entrepreneur & Director',
         description:
-          'Meet Arvind Thevar, an IT Trainer with 15+ years mentoring engineers in Red Hat Linux (RHEL), Cisco CCNA, AWS Cloud Architecture, and DevOps automation.',
+          'Meet Arvind Thevar, an IT Trainer, Entrepreneur & Business Director (15+ yrs) mentoring engineers in Red Hat Linux, Cisco CCNA, AWS Cloud & DevOps.',
         canonicalUrl: toAbsoluteUrl(cleanOrigin, pathname),
         pathname,
         ogType: 'website',
         ogImage: toAbsoluteUrl(cleanOrigin, DEFAULT_OG_IMAGE),
-        ogImageAlt: 'Arvind Thevar — IT Trainer & IT Infrastructure Professional',
+        ogImageAlt: DEFAULT_OG_IMAGE_ALT,
         keywords:
-          'About Arvind Thevar, Red Hat Linux Trainer Nashik, Cisco CCNA Trainer India, AWS Cloud DevOps Mentor, RHCSA RHCE classes',
+          'About Arvind Thevar, IT Trainer Entrepreneur Business Director Nashik, Red Hat Linux Trainer, Cisco CCNA Trainer India, AWS Cloud DevOps Mentor',
         jsonLd: {
           '@context': 'https://schema.org',
           '@graph': [
@@ -714,14 +714,14 @@ export function buildRouteSeo(
       return {
         title: 'Arvind Thevar | RHEL, CCNA, AWS & DevOps Trainer Nashik',
         description:
-          'Hands-on IT training in Nashik & online by Arvind Thevar (15+ yrs). Master Red Hat Linux (RHEL), Cisco CCNA, AWS Cloud Architecture, and DevOps automation.',
+          'Arvind Thevar — IT Trainer, Entrepreneur & Business Director (15+ yrs). Hands-on Red Hat Linux, Cisco CCNA, AWS Cloud & DevOps labs in Nashik & online.',
         canonicalUrl: siteUrl,
         pathname,
         ogType: 'website',
         ogImage: toAbsoluteUrl(cleanOrigin, DEFAULT_OG_IMAGE),
-        ogImageAlt: 'Arvind Thevar — IT Trainer & IT Infrastructure Professional',
+        ogImageAlt: DEFAULT_OG_IMAGE_ALT,
         keywords:
-          'Arvind Thevar, IT Trainer Nashik, Red Hat Linux RHEL, RHCSA RHCE, Cisco CCNA 200-301, AWS Cloud Architecture, DevOps Docker Kubernetes, IT Infrastructure labs',
+          'Arvind Thevar, IT Trainer Entrepreneur Business Director, IT Trainer Nashik, Red Hat Linux RHEL, RHCSA RHCE, Cisco CCNA 200-301, AWS Cloud Architecture, DevOps',
         jsonLd: {
           '@context': 'https://schema.org',
           '@graph': [

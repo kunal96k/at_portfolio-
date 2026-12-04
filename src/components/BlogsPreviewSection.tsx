@@ -8,7 +8,6 @@ import {
   type BlogArticle,
 } from '../services/blogsService';
 import { useResponsiveReveal } from '../hooks/useResponsiveReveal';
-import { FeaturedBadge } from './FeaturedBadge';
 import { OutlineButton } from './OutlineButton';
 import { PublicDetailModal } from './PublicDetailModal';
 import { SafeImage } from './SafeImage';
@@ -204,9 +203,6 @@ export function BlogsPreviewSection({
                         alt={post.title}
                         className="w-full h-full object-cover transition-transform duration-600 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
                       />
-                      {post.featured && (
-                        <FeaturedBadge className="pointer-events-none absolute top-3 right-3" />
-                      )}
                     </div>
 
                     <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -260,7 +256,6 @@ export function BlogsPreviewSection({
                       <span className="inline-flex items-center rounded-full border border-[#5E67E6] dark:border-[#D0FF71] px-3.5 py-0.5 text-[12.5px] font-medium text-[#5E67E6] dark:text-[#D0FF71]">
                         {selectedPost.category}
                       </span>
-                      {selectedPost.featured && <FeaturedBadge />}
                       <span className="text-[13px] font-light text-[#5C5C5C] dark:text-white/70">
                         {selectedPost.guideLabel}
                       </span>

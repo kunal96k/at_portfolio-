@@ -17,7 +17,7 @@ import {
 } from '../../../src/services/coursesService';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import type { ToastItem } from '../../types/admin';
-import { slugifyText } from '../../utils/adminLogic';
+import { isPersistedAdminRecordId, slugifyText } from '../../utils/adminLogic';
 import { BatchFilesModal } from '../components/BatchFilesModal';
 import { BatchFiltersBar } from '../components/BatchFiltersBar';
 import { BatchPreviewModal } from '../components/BatchPreviewModal';
@@ -140,7 +140,7 @@ export function BatchesPage({
 
   const handleSubmitForm = async (values: BatchFormValues) => {
     try {
-      if (editingBatch) {
+      if (editingBatch && isPersistedAdminRecordId(editingBatch.id)) {
         const updated = await updateBatch(editingBatch.id, values);
         onToast({
           tone: 'success',
@@ -189,6 +189,7 @@ export function BatchesPage({
   };
 
   const handleToggleStatus = async (batch: Batch) => {
+    if (!isPersistedAdminRecordId(batch.id)) return;
     const updated = await toggleStatus(batch);
     if (previewBatch?.id === updated.id) {
       setPreviewBatch(updated);
@@ -417,6 +418,10 @@ export function BatchesPage({
         batch={previewBatch}
         onClose={() => setPreviewBatch(null)}
         onEdit={(batch) => {
+          if (!isPersistedAdminRecordId(batch.id)) {
+            setPreviewBatch(null);
+            return;
+          }
           setEditingBatch(batch);
           setFormOpen(true);
         }}

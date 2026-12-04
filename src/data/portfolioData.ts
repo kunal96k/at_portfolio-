@@ -128,20 +128,26 @@ export const ASSETS = {
 
 export const PROFILE = {
   name: 'Arvind Thevar',
-  roleTitle: 'IT Trainer & IT Infrastructure Professional',
-  heroEyebrow: 'IT Trainer & IT Infrastructure Professional · 15+ Years',
+  roleTitle: 'IT Trainer, Entrepreneur & Business Director',
+  heroEyebrow: 'IT Trainer, Entrepreneur & Business Director · 15+ Years',
   heroLeft: 'ARVIND',
   heroRight: 'THEVAR',
-  heroTagline: 'Real infrastructure. Real labs. Real careers.',
+  heroTagline: 'Hands-On IT Training to Launch Your Career.',
+  heroTaglineLine1: 'Hands-On IT Training',
+  heroTaglineLine2: 'To Launch Your Career',
+  heroExperienceSummary:
+    '15+ years of hands-on enterprise IT infrastructure experience, training students and engineers in live labs.',
+  heroSubtitle:
+    'Learn Red Hat Linux (RHEL), Cisco CCNA/CCNP, Windows Server, virtualization & AWS Cloud via live labs in Nashik & online.',
   heroIntro1:
-    'I am Arvind Thevar, an IT Trainer and IT Infrastructure Professional with more than 15 years of experience in the IT industry. I have spent my career building, managing and troubleshooting enterprise infrastructure, and I now bring that real-world experience into the training room.',
+    'I am Arvind Thevar, an IT Trainer, Entrepreneur, and Business Director with more than 15 years of experience in the IT industry. I have spent my career building, managing, and leading enterprise infrastructure initiatives, and I now bring that real-world expertise into the training room.',
   heroIntro2:
     'I help students, freshers, working professionals and aspiring engineers master Red Hat Linux, Cisco CCNA networking, AWS Cloud architecture, and DevOps through practical, lab-driven training that prepares them for real IT environments.',
   aboutTagline: 'Experience you can learn from, not just read about.',
   aboutSummary:
-    'I am an IT Trainer and IT Infrastructure Professional with more than 15 years of hands-on experience in the IT industry—building, managing and troubleshooting Red Hat Linux servers, Cisco enterprise networks, AWS cloud architectures, and DevOps automation workflows.',
+    'Arvind Thevar is an IT Trainer, Entrepreneur, and Business Director with more than 15 years of hands-on experience in the IT industry—building, managing and troubleshooting Red Hat Linux servers, Cisco enterprise networks, AWS cloud architectures, and DevOps automation workflows.',
   aboutParagraphs: [
-    'I am an IT Trainer and IT Infrastructure Professional with more than 15 years of hands-on experience in the IT industry. My career has been built on the technologies that keep businesses running: Linux servers, Cisco enterprise networks, AWS cloud architectures, and DevOps automation.',
+    'I am an IT Trainer, Entrepreneur, and Business Director with more than 15 years of hands-on experience in the IT industry. My career combines business leadership and entrepreneurship with the core technologies that keep enterprises running: Linux servers, Cisco enterprise networks, AWS cloud architectures, and DevOps automation.',
     'Over these years I have worked on server deployments, network design and configuration, system administration, performance tuning and day-to-day troubleshooting in live production environments. I have seen what happens when a server goes down at the worst possible moment, and I know the skills an engineer needs to bring it back up with confidence.',
     'That experience shapes everything I teach. I do not train from slides alone. My sessions are built around live labs, real configurations and the kind of problems engineers actually face at work. Every concept is connected to a practical task, and every task is connected to a real job role.',
     'My learners include college students, freshers starting their careers, working professionals moving into infrastructure roles, and engineers preparing for certifications such as RHCSA, RHCE, CCNA, and AWS Solutions Architect. I also work with organisations that want to upskill their IT teams with structured, job-focused training.',

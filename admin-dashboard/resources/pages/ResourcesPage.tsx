@@ -15,7 +15,7 @@ import {
 } from '../../../src/services/resourcesService';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import type { ToastItem } from '../../types/admin';
-import { slugifyText } from '../../utils/adminLogic';
+import { isPersistedAdminRecordId, slugifyText } from '../../utils/adminLogic';
 import { ResourceFileUploadModal } from '../components/ResourceFileUploadModal';
 import { ResourceFiltersBar } from '../components/ResourceFiltersBar';
 import { ResourcePreviewModal } from '../components/ResourcePreviewModal';
@@ -96,7 +96,7 @@ export function ResourcesPage({
 
   const handleSubmitForm = async (values: StudyResourceFormPayload) => {
     try {
-      if (editingResource) {
+      if (editingResource && isPersistedAdminRecordId(editingResource.id)) {
         const updated = await updateResource(editingResource.id, values);
         onToast({
           tone: 'success',
@@ -151,6 +151,7 @@ export function ResourcesPage({
   };
 
   const handleToggleStatus = async (note: StudyResourceNote) => {
+    if (!isPersistedAdminRecordId(note.id)) return;
     try {
       const updated = await toggleStatus(note);
       if (previewResource?.id === updated.id) {
@@ -177,6 +178,7 @@ export function ResourcesPage({
   };
 
   const handleToggleDownloadAccess = async (note: StudyResourceNote) => {
+    if (!isPersistedAdminRecordId(note.id)) return;
     try {
       const updated = await toggleDownloadAccess(note);
       if (previewResource?.id === updated.id) {
@@ -204,6 +206,7 @@ export function ResourcesPage({
   };
 
   const handleDownloadNote = async (note: StudyResourceNote) => {
+    if (!isPersistedAdminRecordId(note.id)) return;
     const hasAttachedFile = Boolean(
       note.hasFile ||
         note.hasUploadedFile ||
@@ -493,13 +496,23 @@ export function ResourcesPage({
         resource={previewResource}
         onClose={() => setPreviewResource(null)}
         onEdit={(note) => {
+          if (!isPersistedAdminRecordId(note.id)) {
+            setPreviewResource(null);
+            return;
+          }
           setEditingResource(note);
           setFormOpen(true);
         }}
-        onManageFile={(note) => setFileModalResource(note)}
+        onManageFile={(note) => {
+          if (!isPersistedAdminRecordId(note.id)) return;
+          setFileModalResource(note);
+        }}
         onToggleStatus={(note) => void handleToggleStatus(note)}
         onToggleDownloadAccess={(note) => void handleToggleDownloadAccess(note)}
-        onInspectProtectedPreview={(note) => setProtectedPreviewNote(note)}
+        onInspectProtectedPreview={(note) => {
+          if (!isPersistedAdminRecordId(note.id)) return;
+          setProtectedPreviewNote(note);
+        }}
         onDownload={(note) => void handleDownloadNote(note)}
       />
 

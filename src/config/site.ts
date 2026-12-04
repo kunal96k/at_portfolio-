@@ -17,4 +17,4 @@ export const SITE_URL: string = (() => {
 export const SITE_NAME = 'Arvind Thevar';
 export const DEFAULT_OG_IMAGE = '/assets/optimized/og-share.jpg';
 export const DEFAULT_OG_IMAGE_ALT =
-  'Arvind Thevar — IT Trainer & IT Infrastructure Professional (Nashik, India)';
+  'Arvind Thevar — IT Trainer, Entrepreneur & Business Director (Nashik, India)';

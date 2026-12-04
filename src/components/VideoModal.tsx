@@ -27,6 +27,7 @@ export interface VideoModalProps {
   hasNext?: boolean;
   currentIndex?: number;
   totalCount?: number;
+  showFeaturedBadge?: boolean;
 }
 
 /**
@@ -42,6 +43,7 @@ export function VideoModal({
   hasNext = false,
   currentIndex,
   totalCount,
+  showFeaturedBadge = true,
 }: VideoModalProps) {
   useEffect(() => {
     if (!video || typeof document === 'undefined') return;
@@ -107,7 +109,7 @@ export function VideoModal({
                 <span className="rounded-full bg-[#5E67E6]/12 dark:bg-[#D0FF71]/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#5E67E6] dark:text-[#D0FF71]">
                   {video.category}
                 </span>
-                {video.featured && <FeaturedBadge />}
+                {showFeaturedBadge && video.featured && <FeaturedBadge />}
                 {typeof currentIndex === 'number' &&
                   typeof totalCount === 'number' &&
                   totalCount > 1 && (

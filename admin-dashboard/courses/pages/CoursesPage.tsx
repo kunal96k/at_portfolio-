@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { parseCourseModules } from '../../../src/services/coursesService';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import type { ToastItem } from '../../types/admin';
-import { slugifyText } from '../../utils/adminLogic';
+import { isPersistedAdminRecordId, slugifyText } from '../../utils/adminLogic';
 import { CourseFilesModal } from '../components/CourseFilesModal';
 import { CourseFiltersBar } from '../components/CourseFiltersBar';
 import { CoursePreviewModal } from '../components/CoursePreviewModal';
@@ -77,7 +77,7 @@ export function CoursesPage({
 
   const handleSubmitForm = async (values: CourseDomainFormPayload) => {
     try {
-      if (editingCourse) {
+      if (editingCourse && isPersistedAdminRecordId(editingCourse.id)) {
         const updated = await updateCourse(editingCourse.id, values);
         onToast({
           tone: 'success',
@@ -134,6 +134,7 @@ export function CoursesPage({
   };
 
   const handleToggleStatus = async (course: CourseDomain) => {
+    if (!isPersistedAdminRecordId(course.id)) return;
     try {
       const updated = await toggleStatus(course);
       if (previewCourse?.id === updated.id) {
@@ -352,6 +353,10 @@ export function CoursesPage({
         course={previewCourse}
         onClose={() => setPreviewCourse(null)}
         onEdit={(course) => {
+          if (!isPersistedAdminRecordId(course.id)) {
+            setPreviewCourse(null);
+            return;
+          }
           setEditingCourse(course);
           setFormOpen(true);
         }}

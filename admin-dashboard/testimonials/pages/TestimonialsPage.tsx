@@ -9,6 +9,7 @@ import {
 import { useState } from 'react';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import type { ToastItem } from '../../types/admin';
+import { isPersistedAdminRecordId } from '../../utils/adminLogic';
 import { TestimonialFiltersBar } from '../components/TestimonialFiltersBar';
 import { TestimonialPreviewModal } from '../components/TestimonialPreviewModal';
 import { TestimonialTableAndCards } from '../components/TestimonialTableAndCards';
@@ -88,7 +89,7 @@ export function TestimonialsPage({
 
   const handleSubmitForm = async (values: TestimonialFormPayload) => {
     try {
-      if (editingItem) {
+      if (editingItem && isPersistedAdminRecordId(editingItem.id)) {
         const updated = await updateItem(editingItem.id, values);
         onToast({
           tone: 'success',
@@ -118,6 +119,7 @@ export function TestimonialsPage({
   };
 
   const handleToggleStatus = async (item: StudentTestimonial) => {
+    if (!isPersistedAdminRecordId(item.id)) return;
     try {
       const updated = await toggleStatus(item);
       if (previewItem?.id === updated.id) {
@@ -138,6 +140,7 @@ export function TestimonialsPage({
   };
 
   const handleToggleFeatured = async (item: StudentTestimonial) => {
+    if (!isPersistedAdminRecordId(item.id)) return;
     if (!item.featured && stats.featured >= 10) {
       onToast({
         tone: 'error',
@@ -360,18 +363,15 @@ export function TestimonialsPage({
         item={previewItem}
         onClose={() => setPreviewItem(null)}
         onEdit={(item) => {
-          if (item.id === 'draft-preview') return;
+          if (!isPersistedAdminRecordId(item.id)) {
+            setPreviewItem(null);
+            return;
+          }
           setEditingItem(item);
           setFormOpen(true);
         }}
-        onToggleStatus={(item) => {
-          if (item.id === 'draft-preview') return;
-          void handleToggleStatus(item);
-        }}
-        onToggleFeatured={(item) => {
-          if (item.id === 'draft-preview') return;
-          void handleToggleFeatured(item);
-        }}
+        onToggleStatus={(item) => void handleToggleStatus(item)}
+        onToggleFeatured={(item) => void handleToggleFeatured(item)}
       />
 
       <ConfirmDialog

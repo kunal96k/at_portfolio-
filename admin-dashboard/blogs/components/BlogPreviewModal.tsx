@@ -2,7 +2,6 @@ import {
   Calendar,
   Clock,
   Download,
-  Edit3,
   Eye,
   FileText,
   Hash,
@@ -11,8 +10,16 @@ import {
   User,
 } from 'lucide-react';
 import { MobileModalShell } from '../../components/MobileModalShell';
+import {
+  PreviewModalFooter,
+  UnsavedDraftBadge,
+} from '../../components/PreviewModalFooter';
 import { StatusBadge } from '../../components/StatusBadge';
-import { formatFileSize, formatShortDate } from '../../utils/adminLogic';
+import {
+  formatFileSize,
+  formatShortDate,
+  isPersistedAdminRecordId,
+} from '../../utils/adminLogic';
 import { sanitizeSafeHref } from '../../../src/utils/scrollMath';
 import type { BlogArticle } from '../types/blog';
 
@@ -32,6 +39,7 @@ export function BlogPreviewModal({
   onToggleFeatured,
 }: BlogPreviewModalProps) {
   if (!blog) return null;
+  const isPersistedRecord = isPersistedAdminRecordId(blog.id);
 
   return (
     <MobileModalShell
@@ -44,6 +52,7 @@ export function BlogPreviewModal({
       headerBadge={
         <>
           <StatusBadge status={blog.status} />
+          <UnsavedDraftBadge isPersisted={isPersistedRecord} />
           <span className="rounded-md bg-[#EFF6FF] px-2 py-0.5 text-[11px] font-semibold text-[#145BFF]">
             {blog.category}
           </span>
@@ -56,50 +65,35 @@ export function BlogPreviewModal({
         </>
       }
       footer={
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onToggleStatus(blog)}
-              className="h-[40px] rounded-lg border border-[#CBD5E1] bg-white px-4 text-[13px] font-semibold text-[#0F172A] shadow-xs hover:bg-[#F8FAFC]"
-            >
-              {blog.status === 'Published'
-                ? 'Move to Draft'
-                : 'Publish to Website'}
-            </button>
-            <button
-              type="button"
-              onClick={() => onToggleFeatured(blog)}
-              className="inline-flex h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-4 text-[13px] font-semibold text-[#145BFF] shadow-xs hover:bg-[#EFF6FF]"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>
-                {blog.featured ? 'Unmark Most Viewed' : 'Mark Most Viewed'}
-              </span>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-            <button
-              type="button"
-              onClick={onClose}
-              className="h-[40px] w-full min-w-0 rounded-lg border border-[#CBD5E1] bg-white px-4 text-[13px] font-semibold text-[#475569] shadow-xs hover:bg-[#F8FAFC] sm:w-auto"
-            >
-              Close
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onEdit(blog);
-              }}
-              className="inline-flex h-[40px] w-full min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[#145BFF] px-5 text-[13px] font-semibold text-white shadow-xs hover:bg-[#0F4AD6] sm:w-auto whitespace-nowrap"
-            >
-              <Edit3 className="h-4 w-4 shrink-0" />
-              <span>Edit Article</span>
-            </button>
-          </div>
-        </div>
+        <PreviewModalFooter
+          isPersisted={isPersistedRecord}
+          editLabel="Edit Article"
+          onClose={onClose}
+          onEdit={() => onEdit(blog)}
+          persistedActions={
+            <>
+              <button
+                type="button"
+                onClick={() => onToggleStatus(blog)}
+                className="h-[40px] rounded-lg border border-[#CBD5E1] bg-white px-4 text-[13px] font-semibold text-[#0F172A] shadow-xs hover:bg-[#F8FAFC]"
+              >
+                {blog.status === 'Published'
+                  ? 'Move to Draft'
+                  : 'Publish to Website'}
+              </button>
+              <button
+                type="button"
+                onClick={() => onToggleFeatured(blog)}
+                className="inline-flex h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-4 text-[13px] font-semibold text-[#145BFF] shadow-xs hover:bg-[#EFF6FF]"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>
+                  {blog.featured ? 'Unmark Most Viewed' : 'Mark Most Viewed'}
+                </span>
+              </button>
+            </>
+          }
+        />
       }
     >
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">

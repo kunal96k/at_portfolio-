@@ -9,6 +9,7 @@ import {
 import { useState } from 'react';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import type { ToastItem } from '../../types/admin';
+import { isPersistedAdminRecordId } from '../../utils/adminLogic';
 import { GalleryFiltersBar } from '../components/GalleryFiltersBar';
 import { GalleryPreviewModal } from '../components/GalleryPreviewModal';
 import { GalleryTableAndCards } from '../components/GalleryTableAndCards';
@@ -77,7 +78,7 @@ export function GalleryPage({ onToast, onCountChange }: GalleryPageProps) {
 
   const handleSubmitForm = async (values: GalleryFormPayload) => {
     try {
-      if (editingItem) {
+      if (editingItem && isPersistedAdminRecordId(editingItem.id)) {
         const updated = await updateItem(editingItem.id, values);
         onToast({
           tone: 'success',
@@ -132,6 +133,7 @@ export function GalleryPage({ onToast, onCountChange }: GalleryPageProps) {
   };
 
   const handleToggleStatus = async (item: GalleryItem) => {
+    if (!isPersistedAdminRecordId(item.id)) return;
     try {
       const updated = await toggleStatus(item);
       if (previewItem?.id === updated.id) {
@@ -155,6 +157,7 @@ export function GalleryPage({ onToast, onCountChange }: GalleryPageProps) {
   };
 
   const handleToggleFeatured = async (item: GalleryItem) => {
+    if (!isPersistedAdminRecordId(item.id)) return;
     try {
       const updated = await toggleFeatured(item);
       if (previewItem?.id === updated.id) {
@@ -357,6 +360,10 @@ export function GalleryPage({ onToast, onCountChange }: GalleryPageProps) {
         item={previewItem}
         onClose={() => setPreviewItem(null)}
         onEdit={(item) => {
+          if (!isPersistedAdminRecordId(item.id)) {
+            setPreviewItem(null);
+            return;
+          }
           setEditingItem(item);
           setFormOpen(true);
         }}

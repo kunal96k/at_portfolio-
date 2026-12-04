@@ -10,6 +10,7 @@ import {
   generateNextDomainCode,
   generateNextNoteCode,
   generateUniqueSlug,
+  isPersistedAdminRecordId,
   MAX_DOCUMENT_UPLOAD_BYTES,
   MAX_UPLOAD_BYTES,
   paginateList,
@@ -850,4 +851,17 @@ test('generateNextBlogCode and validateBlogForm validate slug uniqueness, catego
   assert.ok(missingCoreErrs.author);
   assert.ok(missingCoreErrs.excerpt);
   assert.ok(missingCoreErrs.displayOrder);
+});
+
+test('isPersistedAdminRecordId rejects unsaved preview-draft / draft-preview IDs and accepts database IDs', () => {
+  assert.equal(isPersistedAdminRecordId('1'), true);
+  assert.equal(isPersistedAdminRecordId(' 42 '), true);
+  assert.equal(isPersistedAdminRecordId('preview-draft'), false);
+  assert.equal(isPersistedAdminRecordId('draft-preview'), false);
+  assert.equal(isPersistedAdminRecordId(''), false);
+  assert.equal(isPersistedAdminRecordId('   '), false);
+  assert.equal(isPersistedAdminRecordId(null), false);
+  assert.equal(isPersistedAdminRecordId(undefined), false);
+  assert.equal(isPersistedAdminRecordId('-5'), false);
+  assert.equal(isPersistedAdminRecordId('abc-123'), false);
 });
