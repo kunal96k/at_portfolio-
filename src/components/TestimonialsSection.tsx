@@ -19,7 +19,6 @@ interface TestimonialsSectionProps {
   onNavigate?: (path: string) => void;
   showTestimonialsLink?: boolean;
   showStudentCards?: boolean;
-  showFeaturedBadge?: boolean;
 }
 
 const HOME_CAROUSEL_LIMIT = 10;
@@ -29,7 +28,6 @@ export function TestimonialsSection({
   onNavigate,
   showTestimonialsLink = true,
   showStudentCards = true,
-  showFeaturedBadge = true,
 }: TestimonialsSectionProps) {
   const headerReveal = useResponsiveReveal(0.25, 0.6);
   const cardReveal = useResponsiveReveal(0.15, 0.55);
@@ -355,7 +353,6 @@ export function TestimonialsSection({
                             testimonial={student}
                             onOpenModal={setSelectedTestimonial}
                             avatarSizeClass="w-14 h-14"
-                            showFeaturedBadge={showFeaturedBadge}
                           />
                         </div>
                       ))}
@@ -392,7 +389,6 @@ export function TestimonialsSection({
               <TestimonialDetailModal
                 testimonial={selectedTestimonial}
                 onClose={() => setSelectedTestimonial(null)}
-                showFeaturedBadge={showFeaturedBadge}
               />
 
               <div className="mt-10 flex justify-center">

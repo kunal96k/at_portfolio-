@@ -9,7 +9,6 @@ import {
   X,
 } from 'lucide-react';
 import { ContactSection } from '../components/ContactSection';
-import { FeaturedBadge } from '../components/FeaturedBadge';
 import { OutlineButton } from '../components/OutlineButton';
 import { PublicFilterToolbar } from '../components/PublicFilterToolbar';
 import { PublicPagination } from '../components/PublicPagination';
@@ -234,9 +233,6 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                       alt={item.altText || item.title}
                       className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                     />
-                    {item.featured && (
-                      <FeaturedBadge className="pointer-events-none absolute top-3 right-3" />
-                    )}
                   </div>
                   <div className="flex flex-1 flex-col p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -373,7 +369,6 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                       <span className="text-[12px] font-medium uppercase tracking-wider text-[#5E67E6] dark:text-[#D0FF71]">
                         {selectedPhoto.category}
                       </span>
-                      {selectedPhoto.featured && <FeaturedBadge />}
                       {selectedPhoto.takenAt && (
                         <span className="text-[12px] text-[#5C5C5C] dark:text-white/65 tabular-nums">
                           · {selectedPhoto.takenAt}

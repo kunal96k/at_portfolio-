@@ -3,7 +3,6 @@ import {
   getPublicVideoDownloadUrl,
   type VideoItem,
 } from '../services/videoService';
-import { FeaturedBadge } from './FeaturedBadge';
 import { SafeImage } from './SafeImage';
 import { TruncatedTextWithMore } from './TruncatedTextWithMore';
 
@@ -11,7 +10,6 @@ export interface VideoCardProps {
   video: VideoItem;
   onSelect: (video: VideoItem) => void;
   className?: string;
-  showFeaturedBadge?: boolean;
 }
 
 /**
@@ -22,7 +20,6 @@ export function VideoCard({
   video,
   onSelect,
   className = '',
-  showFeaturedBadge = true,
 }: VideoCardProps) {
   const canDownload = Boolean(getPublicVideoDownloadUrl(video));
 
@@ -57,10 +54,6 @@ export function VideoCard({
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-black/25 opacity-85 transition-opacity group-hover:opacity-95"
             aria-hidden="true"
           />
-
-          {showFeaturedBadge && video.featured && (
-            <FeaturedBadge className="pointer-events-none absolute top-3 right-3" />
-          )}
 
           <div
             className="pointer-events-none absolute inset-0 flex items-center justify-center"

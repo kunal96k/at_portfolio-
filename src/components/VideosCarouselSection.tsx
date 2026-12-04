@@ -253,11 +253,7 @@ export function VideosCarouselSection({
                 className="shrink-0 px-3"
                 style={{ width: `${100 / items.length}%` }}
               >
-                <VideoCard
-                  video={video}
-                  onSelect={setSelectedVideo}
-                  showFeaturedBadge={false}
-                />
+                <VideoCard video={video} onSelect={setSelectedVideo} />
               </div>
             ))}
           </div>
@@ -312,7 +308,6 @@ export function VideosCarouselSection({
             }}
             currentIndex={activeModalIndex >= 0 ? activeModalIndex : undefined}
             totalCount={items.length}
-            showFeaturedBadge={false}
           />
         </Suspense>
       )}

@@ -11,7 +11,6 @@ import {
 import { BatchEmptyStateCard } from '../components/BatchEmptyStateCard';
 import { BatchEmptyStateModal } from '../components/BatchEmptyStateModal';
 import { ContactSection } from '../components/ContactSection';
-import { FeaturedBadge } from '../components/FeaturedBadge';
 import { OutlineButton } from '../components/OutlineButton';
 import { PublicDetailModal } from '../components/PublicDetailModal';
 import { PublicFilterToolbar } from '../components/PublicFilterToolbar';
@@ -242,9 +241,6 @@ export function UpcomingTrainingPage({
                           alt={program.title}
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
-                        {program.featured && (
-                          <FeaturedBadge className="pointer-events-none absolute top-3 right-3" />
-                        )}
                       </div>
 
                       <div className="flex flex-1 flex-col p-6">
@@ -415,7 +411,6 @@ export function UpcomingTrainingPage({
                             {selectedBatch.learningLevel}
                           </span>
                         )}
-                        {selectedBatch.featured && <FeaturedBadge />}
                       </div>
                       <span className="text-[12.5px] font-medium text-[#5C5C5C] dark:text-white/70">
                         {formatBatchDateDisplay(selectedBatch.batchDate)}
